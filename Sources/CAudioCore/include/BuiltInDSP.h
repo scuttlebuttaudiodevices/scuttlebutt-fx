@@ -87,8 +87,15 @@ static const NSUInteger kDynamicEQBandCount = 4;
 - (float)eqBandDynAttackMs:(NSUInteger)band;
 - (void)setEQBand:(NSUInteger)band dynReleaseMs:(float)ms;
 - (float)eqBandDynReleaseMs:(NSUInteger)band;
+- (void)setEQBand:(NSUInteger)band dynAuto:(BOOL)enabled;
+- (BOOL)eqBandDynAuto:(NSUInteger)band;
+- (void)setEQBand:(NSUInteger)band dynAutoOffsetDB:(float)db;
+- (float)eqBandDynAutoOffsetDB:(NSUInteger)band;
 
 - (float)eqBandDynamicGainDB:(NSUInteger)band;
+- (float)eqBandSidechainLevelDB:(NSUInteger)band;
+- (float)eqBandEffectiveThresholdDB:(NSUInteger)band;
+- (float)eqSongReferenceDB;
 - (float)eqMagnitudeDBAtFrequency:(double)freqHz includeDynamic:(BOOL)includeDynamic;
 
 /// Computes a 2048-point Hann-windowed FFT of the recent Dynamic EQ post-EQ

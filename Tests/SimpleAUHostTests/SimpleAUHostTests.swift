@@ -557,12 +557,23 @@ struct SimpleAUHostTests {
         #expect(eq.eqBandFreqHz(0) == 90.0)
         #expect(eq.eqBandGainDB(0) == 1.5)
         #expect(eq.eqBandDynEnabled(0))
-        #expect(eq.eqBandFreqHz(1) == 320.0)
+        #expect(!eq.eqBandDynAuto(0))
+        #expect(eq.eqBandFreqHz(1) == 300.0)
         #expect(eq.eqBandGainDB(1) == -0.5)
-        #expect(eq.eqBandFreqHz(2) == 3000.0)
-        #expect(eq.eqBandDynRatio(2) == 3.5)
-        #expect(eq.eqBandFreqHz(3) == 7000.0)
+        #expect(!eq.eqBandDynAuto(1))
+        #expect(eq.eqBandFreqHz(2) == 3400.0)
+        #expect(eq.eqBandGainDB(2) == 0.0)
+        #expect(abs(eq.eqBandQ(2) - 1.25) < 0.001)
+        #expect(eq.eqBandDynAuto(2))
+        #expect(eq.eqBandDynAutoOffsetDB(2) == -6.0)
+        #expect(eq.eqBandDynRatio(2) == 4.0)
+        #expect(eq.eqBandFreqHz(3) == 8100.0)
+        #expect(abs(eq.eqBandGainDB(3) - (-3.8)) < 0.001)
+        #expect(abs(eq.eqBandQ(3) - 0.77) < 0.001)
         #expect(eq.eqBandDynEnabled(3))
+        #expect(!eq.eqBandDynAuto(3))
+        #expect(eq.eqBandDynThresholdDB(3) == -24.5)
+        #expect(eq.eqBandDynRatio(3) == 3.0)
 
         let comp = BuiltInDSPProcessor(type: .busCompressor, sampleRate: sr)
         HostSessionManager.applyBigBandJazzDefaults(to: comp)
@@ -609,23 +620,97 @@ struct SimpleAUHostTests {
             switch preset {
             case .bigBandDefault:
                 #expect(dn.denoiserThresholdDB == -40.0)
-                #expect(eq.eqBandDynRatio(2) == 3.5)
+                #expect(eq.eqBandFreqHz(2) == 3400.0)
+                #expect(eq.eqBandDynAuto(2))
+                #expect(eq.eqBandDynRatio(2) == 4.0)
+                #expect(abs(eq.eqBandGainDB(3) - (-3.8)) < 0.001)
                 #expect(abs(comp.compRatio - 2.2) < 0.001)
             case .shellac1930s:
                 #expect(dn.denoiserRangeDB == -16.0)
                 #expect(eq.eqLPFEnabled)
                 #expect(eq.eqLPFHz == 13000.0)
+                #expect(eq.eqBandFreqHz(2) == 3300.0)
+                #expect(eq.eqBandDynAuto(2))
+                #expect(eq.eqBandGainDB(3) == -4.0)
             case .hifiBrass1960s:
                 #expect(dn.denoiserRangeDB == -6.0)
-                #expect(eq.eqBandFreqHz(2) == 3100.0)
-                #expect(eq.eqBandDynRatio(2) == 4.0)
+                #expect(eq.eqBandFreqHz(2) == 3500.0)
+                #expect(eq.eqBandDynAuto(2))
+                #expect(eq.eqBandDynRatio(2) == 4.5)
+                #expect(abs(eq.eqBandGainDB(3) - (-2.5)) < 0.001)
             case .transparentClean:
                 #expect(dn.denoiserRangeDB == -4.0)
                 #expect(eq.eqBandGainDB(0) == 0.0)
                 #expect(!eq.eqBandDynEnabled(0))
+                #expect(eq.eqBandFreqHz(2) == 3400.0)
+                #expect(eq.eqBandDynAuto(2))
                 #expect(abs(mono.monoWidth - 1.0) < 0.001)
             }
         }
+    }
+
+    @Test("Built-In Dynamic EQ Song-Relative AUTO mode ignores normal level and tames 3.4 kHz horn blasts across quiet and loud songs")
+    func testDynamicEQSongRelativeAutoThreshold() throws {
+        let sr = 48000.0
+        let eq = BuiltInDSPProcessor(type: .dynamicEQ, sampleRate: sr)
+        for b in 0..<4 { eq.setEQBand(UInt(b), enabled: b == 2) }
+        eq.setEQBand(2, filterType: 0)
+        eq.setEQBand(2, freqHz: 3400.0)
+        eq.setEQBand(2, q: 1.25)
+        eq.setEQBand(2, gainDB: 0.0)
+        eq.setEQBand(2, dynEnabled: true)
+        eq.setEQBand(2, dynAuto: true)
+        eq.setEQBand(2, dynAutoOffsetDB: -6.0)
+        eq.setEQBand(2, dynRatio: 4.0)
+        eq.setEQBand(2, dynAttackMs: 4.0)
+        eq.setEQBand(2, dynReleaseMs: 90.0)
+
+        func runTone(bedDB: Double, hornDB: Double, frames: Int, phaseOffset: inout Int) {
+            let bedAmp = Float(pow(10.0, bedDB / 20.0))
+            let hornAmp = Float(pow(10.0, hornDB / 20.0))
+            let block = 512
+            var remaining = frames
+            while remaining > 0 {
+                let n = min(block, remaining)
+                var l = [Float](repeating: 0, count: n)
+                var r = [Float](repeating: 0, count: n)
+                for i in 0..<n {
+                    let idx = phaseOffset + i
+                    let bed = bedAmp * Float(sin(2.0 * Double.pi * 400.0 * Double(idx) / sr))
+                    let horn = hornAmp * Float(sin(2.0 * Double.pi * 3400.0 * Double(idx) / sr))
+                    let s = bed + horn
+                    l[i] = s
+                    r[i] = s
+                }
+                BuiltInDSPProcessStereo(eq, &l, &r, UInt32(n))
+                phaseOffset += n
+                remaining -= n
+            }
+        }
+
+        // 1. Quiet song (-24 dBFS bed + -34 dBFS normal horn) -> untouched
+        var phase = 0
+        runTone(bedDB: -24.0, hornDB: -34.0, frames: 24000, phaseOffset: &phase)
+        #expect(eq.eqBandDynamicGainDB(2) == 0.0)
+        // Sudden horn blast (-18 dBFS at 3.4 kHz) -> tamed
+        runTone(bedDB: -24.0, hornDB: -18.0, frames: 4096, phaseOffset: &phase)
+        #expect(eq.eqBandDynamicGainDB(2) < -2.5)
+
+        // 2. Loud song (-10 dBFS bed + -20 dBFS normal horn) -> untouched even at -20 dBFS
+        eq.reset()
+        phase = 0
+        runTone(bedDB: -10.0, hornDB: -20.0, frames: 24000, phaseOffset: &phase)
+        #expect(eq.eqBandDynamicGainDB(2) == 0.0)
+        // Sudden horn blast (-8 dBFS at 3.4 kHz) -> tamed
+        runTone(bedDB: -10.0, hornDB: -8.0, frames: 4096, phaseOffset: &phase)
+        #expect(eq.eqBandDynamicGainDB(2) < -2.5)
+
+        // 3. Export / import round-trips b2_dynAuto and b2_dynAutoOff
+        let exported = eq.exportParameters()
+        let restored = BuiltInDSPProcessor(type: .dynamicEQ, sampleRate: sr)
+        restored.importParameters(exported)
+        #expect(restored.eqBandDynAuto(2))
+        #expect(restored.eqBandDynAutoOffsetDB(2) == -6.0)
     }
 
     @Test("DJTransportController creates CoreMIDI virtual source and sends Play/Pause trigger")
@@ -665,9 +750,9 @@ struct SimpleAUHostTests {
         #expect(saved.slots.count == 4)
     }
 
-    @Test("Saved built-in DSP session is preserved across launch without smart-default overwrite")
+    @Test("Launch preserves saved audio settings and auto-loads Big Band Default preset")
     @MainActor
-    func testSavedBuiltInSessionPreservedAcrossLaunch() throws {
+    func testLaunchPreservesSettingsAndAutoLoadsBigBandDefault() async throws {
         let tempURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("sbfx-saved-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: tempURL) }
@@ -684,7 +769,9 @@ struct SimpleAUHostTests {
         HostSessionManager.applyPreset(.bigBandDefault, to: mono)
 
         let doc = HostSessionDocument(
+            bufferSize: 512,
             cueOutputChannelOffset: 2,
+            syncCueLatency: true,
             slots: [
                 .init(isBypassed: false, builtInType: dn.typeKey, builtInParams: dn.exportParameters().mapValues { $0.doubleValue }),
                 .init(isBypassed: false, builtInType: eq.typeKey, builtInParams: eq.exportParameters().mapValues { $0.doubleValue }),
@@ -696,12 +783,30 @@ struct SimpleAUHostTests {
         try data.write(to: tempURL, options: .atomic)
 
         let session = HostSessionManager(autoStart: false, sessionURL: tempURL)
-        #expect(session.slots.count == 4)
+        #expect(session.bufferSize == 512)
+        #expect(session.syncCueLatency == true)
+        #expect(session.activePreset == .bigBandDefault)
         #expect(session.slots.map(\.builtInType) == [.denoiser, .dynamicEQ, .busCompressor, .monoUtility])
+        if case .builtIn(_, let loadedDN) = session.slots[0].kind {
+            #expect(loadedDN.denoiserThresholdDB == -40.0)
+        } else {
+            Issue.record("Expected slot 0 to be built-in denoiser")
+        }
+        if case .builtIn(_, let loadedEQ) = session.slots[1].kind {
+            #expect(loadedEQ.eqBandFreqHz(2) == 3400.0)
+            #expect(loadedEQ.eqBandDynAuto(2) == true)
+            #expect(abs(loadedEQ.eqBandGainDB(3) - (-3.8)) < 0.001)
+        } else {
+            Issue.record("Expected slot 1 to be built-in dynamicEQ")
+        }
+
+        // Explicit Open Session still restores custom slot parameters and clears preset badge
+        await session.applySessionDocument(doc)
+        #expect(session.activePreset == nil)
         if case .builtIn(_, let restoredDN) = session.slots[0].kind {
             #expect(restoredDN.denoiserThresholdDB == -33.0)
         } else {
-            Issue.record("Expected slot 0 to be built-in denoiser")
+            Issue.record("Expected slot 0 to be built-in denoiser after open")
         }
     }
 
@@ -718,6 +823,7 @@ struct SimpleAUHostTests {
 
         let session = HostSessionManager(autoStart: false, sessionURL: tempURL)
         #expect(session.slots.map(\.builtInType) == [.denoiser, .dynamicEQ, .busCompressor, .monoUtility])
+        #expect(session.activePreset == .bigBandDefault)
 
         let savedData = try Data(contentsOf: tempURL)
         let saved = try JSONDecoder().decode(HostSessionDocument.self, from: savedData)

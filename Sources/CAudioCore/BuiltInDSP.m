@@ -327,7 +327,12 @@ static const double kDenoiserXoverFreqs[4] = { 200.0, 1000.0, 3500.0, 8000.0 };
     _Atomic uint32_t _eqBandDynRatio[4];
     _Atomic uint32_t _eqBandDynAttack[4];
     _Atomic uint32_t _eqBandDynRelease[4];
+    _Atomic bool _eqBandDynAuto[4];
+    _Atomic uint32_t _eqBandDynAutoOffset[4];
     _Atomic uint32_t _eqBandDynGainMeter[4];
+    _Atomic uint32_t _eqBandSCLevelMeter[4];
+    _Atomic uint32_t _eqSongRefMeterDB;
+    _Atomic bool _eqSongRefActive;
 
     DSPBiquad _eqHPF;
     DSPBiquad _eqLPF;
@@ -335,6 +340,10 @@ static const double kDenoiserXoverFreqs[4] = { 200.0, 1000.0, 3500.0, 8000.0 };
     DSPBiquad _eqSCBQ[4];
     float _eqSCEnv[4];
     float _eqDynGainDB[4];
+    float _eqSongGateSq;
+    float _eqSongRefSq;
+    uint32_t _eqSongActiveSamples;
+    uint32_t _eqSongSilentSamples;
     uint32_t _eqUpdateCounter;
 
     /* Lock-free post-EQ capture ring buffer + pre-allocated vDSP FFT state */
@@ -612,22 +621,29 @@ static void ProcessDynamicEQ(BuiltInDSPProcessor *p, float *bufL, float *bufR, U
     BOOL hpfOn = atomic_load_explicit(&p->_eqHPFEnabled, memory_order_relaxed);
     BOOL lpfOn = atomic_load_explicit(&p->_eqLPFEnabled, memory_order_relaxed);
 
-    BOOL bandOn[4], bandDyn[4];
+    BOOL bandOn[4], bandDyn[4], dynAuto[4];
     NSInteger bandType[4];
     float bandFreq[4], bandQ[4], bandGain[4];
-    float dynThresh[4], dynRatio[4], dynAtkC[4], dynRelC[4];
+    float dynThresh[4], dynAutoOff[4], dynRatio[4], dynAtkC[4], dynRelC[4];
     for (int b = 0; b < 4; ++b) {
         bandOn[b] = atomic_load_explicit(&p->_eqBandEnabled[b], memory_order_relaxed);
         bandDyn[b] = atomic_load_explicit(&p->_eqBandDynEnabled[b], memory_order_relaxed);
+        dynAuto[b] = atomic_load_explicit(&p->_eqBandDynAuto[b], memory_order_relaxed);
         bandType[b] = atomic_load_explicit(&p->_eqBandType[b], memory_order_relaxed);
         bandFreq[b] = DSPLoadFloat(&p->_eqBandFreq[b]);
         bandQ[b] = DSPLoadFloat(&p->_eqBandQ[b]);
         bandGain[b] = DSPLoadFloat(&p->_eqBandGain[b]);
         dynThresh[b] = DSPLoadFloat(&p->_eqBandDynThresh[b]);
+        dynAutoOff[b] = DSPLoadFloat(&p->_eqBandDynAutoOffset[b]);
         dynRatio[b] = fmaxf(1.0f, DSPLoadFloat(&p->_eqBandDynRatio[b]));
         dynAtkC[b] = DSPTimeCoeff(DSPLoadFloat(&p->_eqBandDynAttack[b]), sr);
         dynRelC[b] = DSPTimeCoeff(DSPLoadFloat(&p->_eqBandDynRelease[b]), sr);
     }
+
+    float gateC = DSPTimeCoeff(80.0f, sr);
+    float songRefC = DSPTimeCoeff(1500.0f, sr);
+    const uint32_t warmupSamples = (uint32_t)(0.25 * sr);
+    const uint32_t silenceResetSamples = (uint32_t)(0.5 * sr);
 
     for (UInt32 i = 0; i < frames; ++i) {
         float xL = bufL[i];
@@ -637,9 +653,32 @@ static void ProcessDynamicEQ(BuiltInDSPProcessor *p, float *bufL, float *bufR, U
 
         /* Sidechain detectors before audio biquads */
         float scMono = 0.5f * (xL + xR);
+        float monoSq = scMono * scMono;
+        p->_eqSongGateSq = gateC * p->_eqSongGateSq + (1.0f - gateC) * monoSq;
+        /* Active music gate: > -48 dBFS (10^(-48/10) ≈ 1.5849e-5) */
+        if (p->_eqSongGateSq > 1.5849e-5f) {
+            p->_eqSongSilentSamples = 0;
+            if (p->_eqSongActiveSamples < warmupSamples) {
+                p->_eqSongRefSq = gateC * p->_eqSongRefSq + (1.0f - gateC) * monoSq;
+                p->_eqSongActiveSamples++;
+            } else {
+                p->_eqSongRefSq = songRefC * p->_eqSongRefSq + (1.0f - songRefC) * monoSq;
+            }
+        } else {
+            if (p->_eqSongSilentSamples < silenceResetSamples) {
+                p->_eqSongSilentSamples++;
+            } else {
+                /* Re-arm fast lock-on for the next song after >0.5 s pause */
+                p->_eqSongActiveSamples = 0;
+            }
+        }
+        /* Peak-aligned broadband song reference (+3.0103 dB aligns sine RMS to _eqSCEnv peak scale) */
+        float songRefDB = (p->_eqSongRefSq >= 1e-6f) ? (10.0f * log10f(p->_eqSongRefSq) + 3.0103f) : -18.0f;
+
         BOOL refreshCoeffs = ((p->_eqUpdateCounter++ & 15) == 0);
         for (int b = 0; b < 4; ++b) {
             if (!bandOn[b] || !bandDyn[b]) {
+                p->_eqSCEnv[b] = 0.0f;
                 p->_eqDynGainDB[b] = 0.0f;
                 if (refreshCoeffs && bandOn[b]) {
                     BiquadSetEQ(&p->_eqAudioBQ[b], bandType[b], bandFreq[b], bandQ[b], bandGain[b], sr);
@@ -655,7 +694,10 @@ static void ProcessDynamicEQ(BuiltInDSPProcessor *p, float *bufL, float *bufR, U
             }
             if (refreshCoeffs) {
                 float envDB = DSPLinToDB(p->_eqSCEnv[b]);
-                float over = envDB - dynThresh[b];
+                float effThresh = dynAuto[b]
+                    ? DSPClamp(songRefDB + dynAutoOff[b], -42.0f, -2.0f)
+                    : dynThresh[b];
+                float over = envDB - effThresh;
                 float targetDynDB = 0.0f;
                 if (over > 0.0f) {
                     targetDynDB = -over * (1.0f - 1.0f / dynRatio[b]);
@@ -682,8 +724,12 @@ static void ProcessDynamicEQ(BuiltInDSPProcessor *p, float *bufL, float *bufR, U
     uint32_t wPos = atomic_load_explicit(&p->_eqScopeWritePos, memory_order_relaxed);
     atomic_store_explicit(&p->_eqScopeWritePos, wPos + frames, memory_order_release);
 
+    float finalSongRefDB = (p->_eqSongRefSq >= 1e-6f) ? (10.0f * log10f(p->_eqSongRefSq) + 3.0103f) : -18.0f;
+    atomic_store_explicit(&p->_eqSongRefActive, p->_eqSongRefSq >= 1e-6f, memory_order_relaxed);
+    DSPStoreFloat(&p->_eqSongRefMeterDB, DSPClamp(finalSongRefDB, -72.0f, 0.0f));
     for (int b = 0; b < 4; ++b) {
         DSPStoreFloat(&p->_eqBandDynGainMeter[b], p->_eqDynGainDB[b]);
+        DSPStoreFloat(&p->_eqBandSCLevelMeter[b], DSPClamp(DSPLinToDB(p->_eqSCEnv[b]), -72.0f, 0.0f));
     }
 }
 
@@ -979,8 +1025,17 @@ void BuiltInDSPProcessStereo(BuiltInDSPProcessor *processor,
             atomic_init(&_eqBandDynRatio[b], DSPFloatToBits(2.5f));
             atomic_init(&_eqBandDynAttack[b], DSPFloatToBits(10.0f));
             atomic_init(&_eqBandDynRelease[b], DSPFloatToBits(120.0f));
+            atomic_init(&_eqBandDynAuto[b], false);
+            atomic_init(&_eqBandDynAutoOffset[b], DSPFloatToBits(-6.0f));
             atomic_init(&_eqBandDynGainMeter[b], DSPFloatToBits(0.0f));
+            atomic_init(&_eqBandSCLevelMeter[b], DSPFloatToBits(-72.0f));
         }
+        atomic_init(&_eqSongRefMeterDB, DSPFloatToBits(-18.0f));
+        atomic_init(&_eqSongRefActive, false);
+        _eqSongGateSq = 0.0f;
+        _eqSongRefSq = 0.0f;
+        _eqSongActiveSamples = 0;
+        _eqSongSilentSamples = 0;
         ConfigureDynamicEQFilters(self);
         atomic_init(&_eqScopeWritePos, 0);
         memset(_eqScopeBuf, 0, sizeof(_eqScopeBuf));
@@ -1101,7 +1156,15 @@ void BuiltInDSPProcessStereo(BuiltInDSPProcessor *processor,
         BiquadReset(&_eqSCBQ[b]);
         _eqSCEnv[b] = 0.0f;
         _eqDynGainDB[b] = 0.0f;
+        DSPStoreFloat(&_eqBandDynGainMeter[b], 0.0f);
+        DSPStoreFloat(&_eqBandSCLevelMeter[b], -72.0f);
     }
+    _eqSongGateSq = 0.0f;
+    _eqSongRefSq = 0.0f;
+    _eqSongActiveSamples = 0;
+    _eqSongSilentSamples = 0;
+    atomic_store_explicit(&_eqSongRefActive, false, memory_order_relaxed);
+    DSPStoreFloat(&_eqSongRefMeterDB, -18.0f);
     memset(_eqScopeBuf, 0, sizeof(_eqScopeBuf));
     atomic_store_explicit(&_eqScopeWritePos, 0, memory_order_release);
 
@@ -1179,9 +1242,31 @@ void BuiltInDSPProcessStereo(BuiltInDSPProcessor *processor,
 - (float)eqBandDynAttackMs:(NSUInteger)b { return (b < 4) ? DSPLoadFloat(&_eqBandDynAttack[b]) : 10.0f; }
 - (void)setEQBand:(NSUInteger)b dynReleaseMs:(float)ms { if (b < 4) DSPStoreFloat(&_eqBandDynRelease[b], DSPClamp(ms, 20.0f, 500.0f)); }
 - (float)eqBandDynReleaseMs:(NSUInteger)b { return (b < 4) ? DSPLoadFloat(&_eqBandDynRelease[b]) : 120.0f; }
+- (void)setEQBand:(NSUInteger)b dynAuto:(BOOL)v { if (b < 4) atomic_store_explicit(&_eqBandDynAuto[b], v ? true : false, memory_order_relaxed); }
+- (BOOL)eqBandDynAuto:(NSUInteger)b { return (b < 4) ? atomic_load_explicit(&_eqBandDynAuto[b], memory_order_relaxed) : NO; }
+- (void)setEQBand:(NSUInteger)b dynAutoOffsetDB:(float)db { if (b < 4) DSPStoreFloat(&_eqBandDynAutoOffset[b], DSPClamp(db, -18.0f, 12.0f)); }
+- (float)eqBandDynAutoOffsetDB:(NSUInteger)b { return (b < 4) ? DSPLoadFloat(&_eqBandDynAutoOffset[b]) : -6.0f; }
 
 - (float)eqBandDynamicGainDB:(NSUInteger)b {
     return (b < 4) ? DSPLoadFloat(&_eqBandDynGainMeter[b]) : 0.0f;
+}
+
+- (float)eqBandSidechainLevelDB:(NSUInteger)b {
+    return (b < 4) ? DSPLoadFloat(&_eqBandSCLevelMeter[b]) : -72.0f;
+}
+
+- (float)eqBandEffectiveThresholdDB:(NSUInteger)b {
+    if (b >= 4) return -18.0f;
+    if (![self eqBandDynAuto:b]) {
+        return [self eqBandDynThresholdDB:b];
+    }
+    BOOL active = atomic_load_explicit(&_eqSongRefActive, memory_order_relaxed);
+    float base = active ? DSPLoadFloat(&_eqSongRefMeterDB) : -18.0f;
+    return DSPClamp(base + [self eqBandDynAutoOffsetDB:b], -42.0f, -2.0f);
+}
+
+- (float)eqSongReferenceDB {
+    return DSPLoadFloat(&_eqSongRefMeterDB);
 }
 
 - (float)eqMagnitudeDBAtFrequency:(double)freqHz includeDynamic:(BOOL)includeDynamic {
@@ -1374,6 +1459,8 @@ void BuiltInDSPProcessStereo(BuiltInDSPProcessor *processor,
                 d[[p stringByAppendingString:@"dynRat"]] = @([self eqBandDynRatio:b]);
                 d[[p stringByAppendingString:@"dynAtk"]] = @([self eqBandDynAttackMs:b]);
                 d[[p stringByAppendingString:@"dynRel"]] = @([self eqBandDynReleaseMs:b]);
+                d[[p stringByAppendingString:@"dynAuto"]] = @([self eqBandDynAuto:b] ? 1 : 0);
+                d[[p stringByAppendingString:@"dynAutoOff"]] = @([self eqBandDynAutoOffsetDB:b]);
             }
             break;
         case BuiltInDSPTypeBusCompressor:
@@ -1436,6 +1523,8 @@ void BuiltInDSPProcessStereo(BuiltInDSPProcessor *processor,
                 if (params[[p stringByAppendingString:@"dynRat"]]) [self setEQBand:b dynRatio:params[[p stringByAppendingString:@"dynRat"]].floatValue];
                 if (params[[p stringByAppendingString:@"dynAtk"]]) [self setEQBand:b dynAttackMs:params[[p stringByAppendingString:@"dynAtk"]].floatValue];
                 if (params[[p stringByAppendingString:@"dynRel"]]) [self setEQBand:b dynReleaseMs:params[[p stringByAppendingString:@"dynRel"]].floatValue];
+                if (params[[p stringByAppendingString:@"dynAuto"]]) [self setEQBand:b dynAuto:params[[p stringByAppendingString:@"dynAuto"]].boolValue];
+                if (params[[p stringByAppendingString:@"dynAutoOff"]]) [self setEQBand:b dynAutoOffsetDB:params[[p stringByAppendingString:@"dynAutoOff"]].floatValue];
             }
             break;
         case BuiltInDSPTypeBusCompressor:

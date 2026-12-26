@@ -524,6 +524,8 @@ public final class HostSessionManager: ObservableObject {
             processor.setEQBand(0, gainDB: 1.5)
             processor.setEQBand(0, q: 0.70)
             processor.setEQBand(0, dynEnabled: true)
+            processor.setEQBand(0, dynAuto: false)
+            processor.setEQBand(0, dynAutoOffsetDB: -6.0)
             processor.setEQBand(0, dynThresholdDB: -16.0)
             processor.setEQBand(0, dynRatio: 2.5)
             processor.setEQBand(0, dynAttackMs: 20.0)
@@ -531,10 +533,12 @@ public final class HostSessionManager: ObservableObject {
 
             processor.setEQBand(1, enabled: true)
             processor.setEQBand(1, filterType: 0)
-            processor.setEQBand(1, freqHz: 320.0)
+            processor.setEQBand(1, freqHz: 300.0)
             processor.setEQBand(1, gainDB: -0.5)
             processor.setEQBand(1, q: 1.20)
             processor.setEQBand(1, dynEnabled: true)
+            processor.setEQBand(1, dynAuto: false)
+            processor.setEQBand(1, dynAutoOffsetDB: -6.0)
             processor.setEQBand(1, dynThresholdDB: -18.0)
             processor.setEQBand(1, dynRatio: 2.2)
             processor.setEQBand(1, dynAttackMs: 15.0)
@@ -542,22 +546,26 @@ public final class HostSessionManager: ObservableObject {
 
             processor.setEQBand(2, enabled: true)
             processor.setEQBand(2, filterType: 0)
-            processor.setEQBand(2, freqHz: 3000.0)
+            processor.setEQBand(2, freqHz: 3400.0)
             processor.setEQBand(2, gainDB: 0.0)
-            processor.setEQBand(2, q: 1.40)
+            processor.setEQBand(2, q: 1.25)
             processor.setEQBand(2, dynEnabled: true)
+            processor.setEQBand(2, dynAuto: true)
+            processor.setEQBand(2, dynAutoOffsetDB: -6.0)
             processor.setEQBand(2, dynThresholdDB: -20.0)
-            processor.setEQBand(2, dynRatio: 3.5)
-            processor.setEQBand(2, dynAttackMs: 5.0)
+            processor.setEQBand(2, dynRatio: 4.0)
+            processor.setEQBand(2, dynAttackMs: 4.0)
             processor.setEQBand(2, dynReleaseMs: 90.0)
 
             processor.setEQBand(3, enabled: true)
             processor.setEQBand(3, filterType: 2)
-            processor.setEQBand(3, freqHz: 7000.0)
-            processor.setEQBand(3, gainDB: 0.0)
-            processor.setEQBand(3, q: 0.70)
+            processor.setEQBand(3, freqHz: 8100.0)
+            processor.setEQBand(3, gainDB: -3.8)
+            processor.setEQBand(3, q: 0.77)
             processor.setEQBand(3, dynEnabled: true)
-            processor.setEQBand(3, dynThresholdDB: -22.0)
+            processor.setEQBand(3, dynAuto: false)
+            processor.setEQBand(3, dynAutoOffsetDB: -8.0)
+            processor.setEQBand(3, dynThresholdDB: -24.5)
             processor.setEQBand(3, dynRatio: 3.0)
             processor.setEQBand(3, dynAttackMs: 3.0)
             processor.setEQBand(3, dynReleaseMs: 80.0)
@@ -609,6 +617,8 @@ public final class HostSessionManager: ObservableObject {
             processor.setEQBand(0, gainDB: 2.0)
             processor.setEQBand(0, q: 0.70)
             processor.setEQBand(0, dynEnabled: true)
+            processor.setEQBand(0, dynAuto: false)
+            processor.setEQBand(0, dynAutoOffsetDB: -6.0)
             processor.setEQBand(0, dynThresholdDB: -17.0)
             processor.setEQBand(0, dynRatio: 2.2)
             processor.setEQBand(0, dynAttackMs: 20.0)
@@ -620,6 +630,8 @@ public final class HostSessionManager: ObservableObject {
             processor.setEQBand(1, gainDB: -1.0)
             processor.setEQBand(1, q: 1.30)
             processor.setEQBand(1, dynEnabled: true)
+            processor.setEQBand(1, dynAuto: false)
+            processor.setEQBand(1, dynAutoOffsetDB: -6.0)
             processor.setEQBand(1, dynThresholdDB: -19.0)
             processor.setEQBand(1, dynRatio: 2.4)
             processor.setEQBand(1, dynAttackMs: 15.0)
@@ -627,22 +639,26 @@ public final class HostSessionManager: ObservableObject {
 
             processor.setEQBand(2, enabled: true)
             processor.setEQBand(2, filterType: 0)
-            processor.setEQBand(2, freqHz: 2800.0)
+            processor.setEQBand(2, freqHz: 3300.0)
             processor.setEQBand(2, gainDB: 0.0)
-            processor.setEQBand(2, q: 1.50)
+            processor.setEQBand(2, q: 1.30)
             processor.setEQBand(2, dynEnabled: true)
+            processor.setEQBand(2, dynAuto: true)
+            processor.setEQBand(2, dynAutoOffsetDB: -6.5)
             processor.setEQBand(2, dynThresholdDB: -19.0)
-            processor.setEQBand(2, dynRatio: 3.0)
-            processor.setEQBand(2, dynAttackMs: 6.0)
-            processor.setEQBand(2, dynReleaseMs: 100.0)
+            processor.setEQBand(2, dynRatio: 3.5)
+            processor.setEQBand(2, dynAttackMs: 5.0)
+            processor.setEQBand(2, dynReleaseMs: 95.0)
 
             processor.setEQBand(3, enabled: true)
             processor.setEQBand(3, filterType: 2)
-            processor.setEQBand(3, freqHz: 6000.0)
-            processor.setEQBand(3, gainDB: -1.0)
-            processor.setEQBand(3, q: 0.70)
+            processor.setEQBand(3, freqHz: 6500.0)
+            processor.setEQBand(3, gainDB: -4.0)
+            processor.setEQBand(3, q: 0.75)
             processor.setEQBand(3, dynEnabled: true)
-            processor.setEQBand(3, dynThresholdDB: -24.0)
+            processor.setEQBand(3, dynAuto: false)
+            processor.setEQBand(3, dynAutoOffsetDB: -8.0)
+            processor.setEQBand(3, dynThresholdDB: -25.0)
             processor.setEQBand(3, dynRatio: 3.5)
             processor.setEQBand(3, dynAttackMs: 3.0)
             processor.setEQBand(3, dynReleaseMs: 75.0)
@@ -694,6 +710,8 @@ public final class HostSessionManager: ObservableObject {
             processor.setEQBand(0, gainDB: 1.0)
             processor.setEQBand(0, q: 0.70)
             processor.setEQBand(0, dynEnabled: true)
+            processor.setEQBand(0, dynAuto: false)
+            processor.setEQBand(0, dynAutoOffsetDB: -6.0)
             processor.setEQBand(0, dynThresholdDB: -15.0)
             processor.setEQBand(0, dynRatio: 2.2)
             processor.setEQBand(0, dynAttackMs: 22.0)
@@ -705,6 +723,8 @@ public final class HostSessionManager: ObservableObject {
             processor.setEQBand(1, gainDB: -0.5)
             processor.setEQBand(1, q: 1.20)
             processor.setEQBand(1, dynEnabled: true)
+            processor.setEQBand(1, dynAuto: false)
+            processor.setEQBand(1, dynAutoOffsetDB: -6.0)
             processor.setEQBand(1, dynThresholdDB: -17.0)
             processor.setEQBand(1, dynRatio: 2.0)
             processor.setEQBand(1, dynAttackMs: 15.0)
@@ -712,22 +732,26 @@ public final class HostSessionManager: ObservableObject {
 
             processor.setEQBand(2, enabled: true)
             processor.setEQBand(2, filterType: 0)
-            processor.setEQBand(2, freqHz: 3100.0)
+            processor.setEQBand(2, freqHz: 3500.0)
             processor.setEQBand(2, gainDB: 0.0)
-            processor.setEQBand(2, q: 1.45)
+            processor.setEQBand(2, q: 1.25)
             processor.setEQBand(2, dynEnabled: true)
+            processor.setEQBand(2, dynAuto: true)
+            processor.setEQBand(2, dynAutoOffsetDB: -7.5)
             processor.setEQBand(2, dynThresholdDB: -21.0)
-            processor.setEQBand(2, dynRatio: 4.0)
-            processor.setEQBand(2, dynAttackMs: 4.0)
+            processor.setEQBand(2, dynRatio: 4.5)
+            processor.setEQBand(2, dynAttackMs: 3.0)
             processor.setEQBand(2, dynReleaseMs: 85.0)
 
             processor.setEQBand(3, enabled: true)
             processor.setEQBand(3, filterType: 2)
-            processor.setEQBand(3, freqHz: 7500.0)
-            processor.setEQBand(3, gainDB: 0.0)
-            processor.setEQBand(3, q: 0.70)
+            processor.setEQBand(3, freqHz: 8200.0)
+            processor.setEQBand(3, gainDB: -2.5)
+            processor.setEQBand(3, q: 0.75)
             processor.setEQBand(3, dynEnabled: true)
-            processor.setEQBand(3, dynThresholdDB: -21.0)
+            processor.setEQBand(3, dynAuto: false)
+            processor.setEQBand(3, dynAutoOffsetDB: -8.0)
+            processor.setEQBand(3, dynThresholdDB: -23.0)
             processor.setEQBand(3, dynRatio: 2.8)
             processor.setEQBand(3, dynAttackMs: 4.0)
             processor.setEQBand(3, dynReleaseMs: 80.0)
@@ -779,6 +803,8 @@ public final class HostSessionManager: ObservableObject {
             processor.setEQBand(0, gainDB: 0.0)
             processor.setEQBand(0, q: 0.70)
             processor.setEQBand(0, dynEnabled: false)
+            processor.setEQBand(0, dynAuto: false)
+            processor.setEQBand(0, dynAutoOffsetDB: -6.0)
 
             processor.setEQBand(1, enabled: true)
             processor.setEQBand(1, filterType: 0)
@@ -786,24 +812,30 @@ public final class HostSessionManager: ObservableObject {
             processor.setEQBand(1, gainDB: 0.0)
             processor.setEQBand(1, q: 1.00)
             processor.setEQBand(1, dynEnabled: false)
+            processor.setEQBand(1, dynAuto: false)
+            processor.setEQBand(1, dynAutoOffsetDB: -6.0)
 
             processor.setEQBand(2, enabled: true)
             processor.setEQBand(2, filterType: 0)
-            processor.setEQBand(2, freqHz: 3000.0)
+            processor.setEQBand(2, freqHz: 3400.0)
             processor.setEQBand(2, gainDB: 0.0)
-            processor.setEQBand(2, q: 1.30)
+            processor.setEQBand(2, q: 1.25)
             processor.setEQBand(2, dynEnabled: true)
+            processor.setEQBand(2, dynAuto: true)
+            processor.setEQBand(2, dynAutoOffsetDB: -3.0)
             processor.setEQBand(2, dynThresholdDB: -16.0)
-            processor.setEQBand(2, dynRatio: 2.0)
-            processor.setEQBand(2, dynAttackMs: 8.0)
-            processor.setEQBand(2, dynReleaseMs: 100.0)
+            processor.setEQBand(2, dynRatio: 2.5)
+            processor.setEQBand(2, dynAttackMs: 6.0)
+            processor.setEQBand(2, dynReleaseMs: 95.0)
 
             processor.setEQBand(3, enabled: true)
             processor.setEQBand(3, filterType: 2)
-            processor.setEQBand(3, freqHz: 8000.0)
+            processor.setEQBand(3, freqHz: 8500.0)
             processor.setEQBand(3, gainDB: 0.0)
             processor.setEQBand(3, q: 0.70)
             processor.setEQBand(3, dynEnabled: true)
+            processor.setEQBand(3, dynAuto: false)
+            processor.setEQBand(3, dynAutoOffsetDB: -6.0)
             processor.setEQBand(3, dynThresholdDB: -16.0)
             processor.setEQBand(3, dynRatio: 2.0)
             processor.setEQBand(3, dynAttackMs: 5.0)
@@ -1068,6 +1100,7 @@ public final class HostSessionManager: ObservableObject {
         cueOutputChannelOffset = max(0, doc.cueOutputChannelOffset ?? 2)
         cueGainDB = doc.cueGainDB ?? 0.0
         syncCueLatency = doc.syncCueLatency ?? false
+        activePreset = nil
     }
 
     private func restoreBuiltInSlot(_ saved: HostSessionDocument.SavedSlot) -> Bool {
@@ -1081,18 +1114,6 @@ public final class HostSessionManager: ObservableObject {
         }
         slots.append(AUSlot(builtInType: processor.dspType, processor: processor, isBypassed: saved.isBypassed))
         return true
-    }
-
-    private func applyBuiltInOnlySessionDocumentSync(_ doc: HostSessionDocument, preserveMasterBypass: Bool) {
-        isRestoringSession = true
-        defer { isRestoringSession = false }
-
-        applySessionSettings(doc, preserveMasterBypass: preserveMasterBypass)
-        for saved in doc.slots {
-            _ = restoreBuiltInSlot(saved)
-        }
-        syncRenderBlocksToEngine()
-        updateTotalLatency()
     }
 
     public func applySessionDocument(_ doc: HostSessionDocument, preserveMasterBypass: Bool = true) async {
@@ -1194,57 +1215,35 @@ public final class HostSessionManager: ObservableObject {
 
     private func restoreLastSessionIfPresent(autoStart: Bool) {
         let targetURL: URL
-        let migrated: Bool
         if let override = sessionURLOverride {
             targetURL = override
-            migrated = false
         } else {
             let newURL = Self.lastSessionURL()
             let prevURL = Self.previousLastSessionURL()
             let legacyURL = Self.legacyLastSessionURL()
             if FileManager.default.fileExists(atPath: newURL.path) {
                 targetURL = newURL
-                migrated = false
             } else if FileManager.default.fileExists(atPath: prevURL.path) {
                 targetURL = prevURL
-                migrated = true
             } else {
                 targetURL = legacyURL
-                migrated = true
             }
         }
-        guard FileManager.default.fileExists(atPath: targetURL.path),
-              let data = try? Data(contentsOf: targetURL),
-              let doc = try? JSONDecoder().decode(HostSessionDocument.self, from: data) else {
+        if FileManager.default.fileExists(atPath: targetURL.path),
+           let data = try? Data(contentsOf: targetURL),
+           let doc = try? JSONDecoder().decode(HostSessionDocument.self, from: data) {
+            isRestoringSession = true
+            applySessionSettings(doc, preserveMasterBypass: false)
             isRestoringSession = false
-            loadDefaultBuiltInChain()
-            if autoStart {
-                Task { await autoStartIfSafe() }
-            }
-            return
+        } else {
+            isRestoringSession = false
         }
-        if doc.slots.allSatisfy({ $0.builtInType != nil }) {
-            applyBuiltInOnlySessionDocumentSync(doc, preserveMasterBypass: false)
-            if slots.isEmpty {
-                loadDefaultBuiltInChain()
-            } else if migrated || doc.masterBypass {
-                autoSaveLastSession()
-            }
-            if autoStart {
-                Task { await autoStartIfSafe() }
-            }
-            return
-        }
-        Task {
-            await applySessionDocument(doc, preserveMasterBypass: false)
-            if slots.isEmpty {
-                loadDefaultBuiltInChain()
-            } else if migrated || doc.masterBypass {
-                autoSaveLastSession()
-            }
-            if autoStart {
-                await autoStartIfSafe()
-            }
+
+        // Always start every launch with the Big Band Default preset active
+        // while keeping saved audio device & Cue routing settings.
+        loadDefaultBuiltInChain()
+        if autoStart {
+            Task { await autoStartIfSafe() }
         }
     }
 
