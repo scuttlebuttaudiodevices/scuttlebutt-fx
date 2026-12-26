@@ -648,4 +648,79 @@ struct SimpleAUHostTests {
         controller.sendMIDIPlayPause(deck: .deck2)
         #expect(controller.lastFeedbackMessage == nil)
     }
+
+    @Test("Fresh launch loads all 4 default built-in DSPs and saves them without empty clobber")
+    @MainActor
+    func testFreshLaunchLoadsDefaultBuiltInDSPs() throws {
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("sbfx-fresh-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+
+        let session = HostSessionManager(autoStart: false, sessionURL: tempURL)
+        #expect(session.slots.map(\.builtInType) == [.denoiser, .dynamicEQ, .busCompressor, .monoUtility])
+        #expect(session.activePreset == .bigBandDefault)
+
+        let data = try Data(contentsOf: tempURL)
+        let saved = try JSONDecoder().decode(HostSessionDocument.self, from: data)
+        #expect(saved.slots.count == 4)
+    }
+
+    @Test("Saved built-in DSP session is preserved across launch without smart-default overwrite")
+    @MainActor
+    func testSavedBuiltInSessionPreservedAcrossLaunch() throws {
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("sbfx-saved-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+
+        let sr = 48000.0
+        let dn = BuiltInDSPProcessor(type: .denoiser, sampleRate: sr)
+        HostSessionManager.applyPreset(.bigBandDefault, to: dn)
+        dn.denoiserThresholdDB = -33.0
+        let eq = BuiltInDSPProcessor(type: .dynamicEQ, sampleRate: sr)
+        HostSessionManager.applyPreset(.bigBandDefault, to: eq)
+        let comp = BuiltInDSPProcessor(type: .busCompressor, sampleRate: sr)
+        HostSessionManager.applyPreset(.bigBandDefault, to: comp)
+        let mono = BuiltInDSPProcessor(type: .monoUtility, sampleRate: sr)
+        HostSessionManager.applyPreset(.bigBandDefault, to: mono)
+
+        let doc = HostSessionDocument(
+            cueOutputChannelOffset: 2,
+            slots: [
+                .init(isBypassed: false, builtInType: dn.typeKey, builtInParams: dn.exportParameters().mapValues { $0.doubleValue }),
+                .init(isBypassed: false, builtInType: eq.typeKey, builtInParams: eq.exportParameters().mapValues { $0.doubleValue }),
+                .init(isBypassed: false, builtInType: comp.typeKey, builtInParams: comp.exportParameters().mapValues { $0.doubleValue }),
+                .init(isBypassed: false, builtInType: mono.typeKey, builtInParams: mono.exportParameters().mapValues { $0.doubleValue })
+            ]
+        )
+        let data = try JSONEncoder().encode(doc)
+        try data.write(to: tempURL, options: .atomic)
+
+        let session = HostSessionManager(autoStart: false, sessionURL: tempURL)
+        #expect(session.slots.count == 4)
+        #expect(session.slots.map(\.builtInType) == [.denoiser, .dynamicEQ, .busCompressor, .monoUtility])
+        if case .builtIn(_, let restoredDN) = session.slots[0].kind {
+            #expect(restoredDN.denoiserThresholdDB == -33.0)
+        } else {
+            Issue.record("Expected slot 0 to be built-in denoiser")
+        }
+    }
+
+    @Test("Saved session with empty slots falls back to loading all 4 default built-in DSPs")
+    @MainActor
+    func testEmptySavedSessionLoadsDefaultBuiltInDSPs() throws {
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("sbfx-empty-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+
+        let emptyDoc = HostSessionDocument(slots: [])
+        let data = try JSONEncoder().encode(emptyDoc)
+        try data.write(to: tempURL, options: .atomic)
+
+        let session = HostSessionManager(autoStart: false, sessionURL: tempURL)
+        #expect(session.slots.map(\.builtInType) == [.denoiser, .dynamicEQ, .busCompressor, .monoUtility])
+
+        let savedData = try Data(contentsOf: tempURL)
+        let saved = try JSONDecoder().decode(HostSessionDocument.self, from: savedData)
+        #expect(saved.slots.count == 4)
+    }
 }

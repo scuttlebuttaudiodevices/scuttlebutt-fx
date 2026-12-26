@@ -277,6 +277,7 @@ public final class HostSessionManager: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
     private var isRestoringSession = false
+    private let sessionURLOverride: URL?
 
     public var selectedInputDevice: AudioDeviceInfo? {
         deviceManager.device(withUID: inputDeviceUID)
@@ -306,7 +307,8 @@ public final class HostSessionManager: ObservableObject {
         return standard
     }
 
-    public init(autoStart: Bool = true) {
+    public init(autoStart: Bool = true, sessionURL: URL? = nil) {
+        self.sessionURLOverride = sessionURL
         deviceManager.$devices
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -314,6 +316,7 @@ public final class HostSessionManager: ObservableObject {
             }
             .store(in: &cancellables)
 
+        isRestoringSession = true
         applySmartDefaultDevices()
         syncDriverStatus()
         restoreLastSessionIfPresent(autoStart: autoStart)
@@ -325,6 +328,10 @@ public final class HostSessionManager: ObservableObject {
     }
 
     public func applySmartDefaultDevices() {
+        let wasRestoring = isRestoringSession
+        isRestoringSession = true
+        defer { isRestoringSession = wasRestoring }
+
         let inputs = deviceManager.inputDevices
         let outputs = deviceManager.outputDevices
 
@@ -1035,10 +1042,7 @@ public final class HostSessionManager: ObservableObject {
         )
     }
 
-    public func applySessionDocument(_ doc: HostSessionDocument, preserveMasterBypass: Bool = true) async {
-        isRestoringSession = true
-        defer { isRestoringSession = false }
-
+    private func applySessionSettings(_ doc: HostSessionDocument, preserveMasterBypass: Bool) {
         stopEngine()
         windowManager.closeAll()
         audioEngine.updateChain(withEntries: [], bypassFlags: [])
@@ -1064,15 +1068,41 @@ public final class HostSessionManager: ObservableObject {
         cueOutputChannelOffset = max(0, doc.cueOutputChannelOffset ?? 2)
         cueGainDB = doc.cueGainDB ?? 0.0
         syncCueLatency = doc.syncCueLatency ?? false
+    }
+
+    private func restoreBuiltInSlot(_ saved: HostSessionDocument.SavedSlot) -> Bool {
+        guard let builtInKey = saved.builtInType,
+              let processor = BuiltInDSPProcessor(typeKey: builtInKey, sampleRate: sampleRate) else {
+            return false
+        }
+        if let params = saved.builtInParams {
+            let nsParams = params.mapValues { NSNumber(value: $0) }
+            processor.importParameters(nsParams)
+        }
+        slots.append(AUSlot(builtInType: processor.dspType, processor: processor, isBypassed: saved.isBypassed))
+        return true
+    }
+
+    private func applyBuiltInOnlySessionDocumentSync(_ doc: HostSessionDocument, preserveMasterBypass: Bool) {
+        isRestoringSession = true
+        defer { isRestoringSession = false }
+
+        applySessionSettings(doc, preserveMasterBypass: preserveMasterBypass)
+        for saved in doc.slots {
+            _ = restoreBuiltInSlot(saved)
+        }
+        syncRenderBlocksToEngine()
+        updateTotalLatency()
+    }
+
+    public func applySessionDocument(_ doc: HostSessionDocument, preserveMasterBypass: Bool = true) async {
+        isRestoringSession = true
+        defer { isRestoringSession = false }
+
+        applySessionSettings(doc, preserveMasterBypass: preserveMasterBypass)
 
         for saved in doc.slots {
-            if let builtInKey = saved.builtInType,
-               let processor = BuiltInDSPProcessor(typeKey: builtInKey, sampleRate: sampleRate) {
-                if let params = saved.builtInParams {
-                    let nsParams = params.mapValues { NSNumber(value: $0) }
-                    processor.importParameters(nsParams)
-                }
-                slots.append(AUSlot(builtInType: processor.dspType, processor: processor, isBypassed: saved.isBypassed))
+            if restoreBuiltInSlot(saved) {
                 continue
             }
 
@@ -1137,7 +1167,7 @@ public final class HostSessionManager: ObservableObject {
 
     public func autoSaveLastSession() {
         guard !isRestoringSession else { return }
-        let url = Self.lastSessionURL()
+        let url = sessionURLOverride ?? Self.lastSessionURL()
         do {
             try FileManager.default.createDirectory(
                 at: url.deletingLastPathComponent(),
@@ -1163,25 +1193,43 @@ public final class HostSessionManager: ObservableObject {
     }
 
     private func restoreLastSessionIfPresent(autoStart: Bool) {
-        let newURL = Self.lastSessionURL()
-        let prevURL = Self.previousLastSessionURL()
-        let legacyURL = Self.legacyLastSessionURL()
         let targetURL: URL
         let migrated: Bool
-        if FileManager.default.fileExists(atPath: newURL.path) {
-            targetURL = newURL
+        if let override = sessionURLOverride {
+            targetURL = override
             migrated = false
-        } else if FileManager.default.fileExists(atPath: prevURL.path) {
-            targetURL = prevURL
-            migrated = true
         } else {
-            targetURL = legacyURL
-            migrated = true
+            let newURL = Self.lastSessionURL()
+            let prevURL = Self.previousLastSessionURL()
+            let legacyURL = Self.legacyLastSessionURL()
+            if FileManager.default.fileExists(atPath: newURL.path) {
+                targetURL = newURL
+                migrated = false
+            } else if FileManager.default.fileExists(atPath: prevURL.path) {
+                targetURL = prevURL
+                migrated = true
+            } else {
+                targetURL = legacyURL
+                migrated = true
+            }
         }
         guard FileManager.default.fileExists(atPath: targetURL.path),
               let data = try? Data(contentsOf: targetURL),
               let doc = try? JSONDecoder().decode(HostSessionDocument.self, from: data) else {
+            isRestoringSession = false
             loadDefaultBuiltInChain()
+            if autoStart {
+                Task { await autoStartIfSafe() }
+            }
+            return
+        }
+        if doc.slots.allSatisfy({ $0.builtInType != nil }) {
+            applyBuiltInOnlySessionDocumentSync(doc, preserveMasterBypass: false)
+            if slots.isEmpty {
+                loadDefaultBuiltInChain()
+            } else if migrated || doc.masterBypass {
+                autoSaveLastSession()
+            }
             if autoStart {
                 Task { await autoStartIfSafe() }
             }
@@ -1189,7 +1237,9 @@ public final class HostSessionManager: ObservableObject {
         }
         Task {
             await applySessionDocument(doc, preserveMasterBypass: false)
-            if migrated || doc.masterBypass {
+            if slots.isEmpty {
+                loadDefaultBuiltInChain()
+            } else if migrated || doc.masterBypass {
                 autoSaveLastSession()
             }
             if autoStart {
