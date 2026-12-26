@@ -71,7 +71,7 @@ struct SimpleAUHostApp: App {
 
             CommandGroup(replacing: .newItem) {
                 Button("New Session") {
-                    session.clearSession()
+                    session.resetToDefaultSession()
                 }
                 .keyboardShortcut("n", modifiers: .command)
 

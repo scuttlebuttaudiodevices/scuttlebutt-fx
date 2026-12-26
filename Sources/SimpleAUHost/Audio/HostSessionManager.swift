@@ -306,7 +306,7 @@ public final class HostSessionManager: ObservableObject {
         return standard
     }
 
-    public init() {
+    public init(autoStart: Bool = true) {
         deviceManager.$devices
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -316,7 +316,7 @@ public final class HostSessionManager: ObservableObject {
 
         applySmartDefaultDevices()
         syncDriverStatus()
-        restoreLastSessionIfPresent()
+        restoreLastSessionIfPresent(autoStart: autoStart)
     }
 
     public func syncDriverStatus() {
@@ -947,6 +947,15 @@ public final class HostSessionManager: ObservableObject {
         }
     }
 
+    public func resetToDefaultSession() {
+        masterGainDB = 0.0
+        isMuted = false
+        masterBypass = false
+        cueGainDB = 0.0
+        isCueMuted = false
+        loadDefaultBuiltInChain()
+    }
+
     public func clearSession() {
         stopEngine()
         windowManager.closeAll()
@@ -1114,7 +1123,13 @@ public final class HostSessionManager: ObservableObject {
         do {
             let data = try Data(contentsOf: url)
             let doc = try JSONDecoder().decode(HostSessionDocument.self, from: data)
-            Task { await applySessionDocument(doc) }
+            let wasRunning = isEngineRunning
+            Task {
+                await applySessionDocument(doc)
+                if wasRunning {
+                    await autoStartIfSafe()
+                }
+            }
         } catch {
             statusMessage = "Failed to load session: \(error.localizedDescription)"
         }
@@ -1137,7 +1152,17 @@ public final class HostSessionManager: ObservableObject {
         }
     }
 
-    private func restoreLastSessionIfPresent() {
+    private func autoStartIfSafe() async {
+        guard !isEngineRunning else { return }
+        guard selectedInputDevice != nil, selectedOutputDevice != nil else { return }
+        guard !hasFeedbackLoopWarning else {
+            statusMessage = "Auto-start paused: input and output share the same device and channels."
+            return
+        }
+        await startEngine()
+    }
+
+    private func restoreLastSessionIfPresent(autoStart: Bool) {
         let newURL = Self.lastSessionURL()
         let prevURL = Self.previousLastSessionURL()
         let legacyURL = Self.legacyLastSessionURL()
@@ -1156,12 +1181,19 @@ public final class HostSessionManager: ObservableObject {
         guard FileManager.default.fileExists(atPath: targetURL.path),
               let data = try? Data(contentsOf: targetURL),
               let doc = try? JSONDecoder().decode(HostSessionDocument.self, from: data) else {
+            loadDefaultBuiltInChain()
+            if autoStart {
+                Task { await autoStartIfSafe() }
+            }
             return
         }
         Task {
             await applySessionDocument(doc, preserveMasterBypass: false)
             if migrated || doc.masterBypass {
                 autoSaveLastSession()
+            }
+            if autoStart {
+                await autoStartIfSafe()
             }
         }
     }

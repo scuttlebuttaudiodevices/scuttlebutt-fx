@@ -63,7 +63,7 @@ public struct DenoiserView: View {
             HStack(spacing: 10) {
                 if !isDocked {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("DENOISER")
+                        Text("SCRATCH CATCHER")
                             .font(ScuttlebuttFont.display(15))
                             .tracking(1.6)
                             .foregroundColor(finish.ink)
@@ -132,59 +132,68 @@ public struct DenoiserView: View {
             // 5-Band Recessed Glass Meter Well + Trim Sliders
             VStack(spacing: 10) {
                 TimelineView(.periodic(from: .now, by: 1.0 / 60.0)) { timeline in
-                    let _ = meters.step(processor: processor, date: timeline.date)
+                    let tickDate = timeline.date
+                    let _ = meters.step(processor: processor, date: tickDate)
+                    let levelsSnapshot = meters.levelsDB
+                    let grSnapshot = meters.grDB
                     HStack(spacing: 10) {
                         ForEach(0..<5, id: \.self) { b in
+                            let lvlDB = levelsSnapshot[b]
+                            let grDB = grSnapshot[b]
                             VStack(spacing: 5) {
-                                Text(String(format: "%.1f", meters.grDB[b]))
+                                Text(String(format: "%.1f", grDB))
                                     .font(ScuttlebuttFont.mono(9, weight: .bold))
-                                    .foregroundColor(meters.grDB[b] < -0.5 ? finish.meterHigh : finish.scopeCurveStatic.opacity(0.5))
+                                    .foregroundColor(grDB < -0.5 ? finish.meterHigh : finish.scopeCurveStatic.opacity(0.5))
                                     .monospacedDigit()
 
-                                GeometryReader { geo in
-                                    let lvlFrac = CGFloat(max(0, min(1, (meters.levelsDB[b] + 60.0) / 60.0)))
-                                    let grFrac = CGFloat(max(0, min(1, abs(meters.grDB[b]) / 36.0)))
-                                    ZStack {
-                                        RoundedRectangle(cornerRadius: 4)
-                                            .fill(Color.white.opacity(0.05))
-                                            .overlay(
-                                                RoundedRectangle(cornerRadius: 4)
-                                                    .stroke(finish.ink.opacity(0.16), lineWidth: 0.7)
+                                Canvas { ctx, size in
+                                    let _ = tickDate
+                                    let lvlFrac = CGFloat(max(0, min(1, (lvlDB + 60.0) / 60.0)))
+                                    let grFrac = CGFloat(max(0, min(1, abs(grDB) / 36.0)))
+                                    let trackRect = CGRect(origin: .zero, size: size)
+                                    let trackPath = Path(roundedRect: trackRect, cornerRadius: 4)
+                                    ctx.fill(trackPath, with: .color(Color.white.opacity(0.05)))
+                                    ctx.stroke(trackPath, with: .color(finish.ink.opacity(0.16)), lineWidth: 0.7)
+
+                                    let innerH = max(0, size.height - 6)
+
+                                    // Signal Level rising bar (warm gold / cream)
+                                    let lvlH = innerH * lvlFrac
+                                    if lvlH > 0.5 {
+                                        let lvlRect = CGRect(
+                                            x: 5,
+                                            y: size.height - 3 - lvlH,
+                                            width: size.width * 0.40,
+                                            height: lvlH
+                                        )
+                                        ctx.fill(
+                                            Path(roundedRect: lvlRect, cornerRadius: 2.5),
+                                            with: .linearGradient(
+                                                Gradient(colors: [finish.meterLow, finish.meterMid]),
+                                                startPoint: CGPoint(x: lvlRect.midX, y: lvlRect.maxY),
+                                                endPoint: CGPoint(x: lvlRect.midX, y: lvlRect.minY)
                                             )
+                                        )
+                                    }
 
-                                        // Signal Level rising bar (warm gold / cream)
-                                        VStack {
-                                            Spacer()
-                                            RoundedRectangle(cornerRadius: 2.5)
-                                                .fill(
-                                                    LinearGradient(
-                                                        colors: [finish.meterLow, finish.meterMid],
-                                                        startPoint: .bottom,
-                                                        endPoint: .top
-                                                    )
-                                                )
-                                                .frame(width: geo.size.width * 0.40, height: max(0, geo.size.height * lvlFrac))
-                                        }
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(.leading, 5)
-                                        .padding(.vertical, 3)
-
-                                        // Gain Reduction descending curtain (amber / crimson)
-                                        VStack {
-                                            RoundedRectangle(cornerRadius: 2.5)
-                                                .fill(
-                                                    LinearGradient(
-                                                        colors: [finish.meterClip, finish.meterHigh],
-                                                        startPoint: .top,
-                                                        endPoint: .bottom
-                                                    )
-                                                )
-                                                .frame(width: geo.size.width * 0.36, height: max(0, geo.size.height * grFrac))
-                                            Spacer()
-                                        }
-                                        .frame(maxWidth: .infinity, alignment: .trailing)
-                                        .padding(.trailing, 5)
-                                        .padding(.vertical, 3)
+                                    // Gain Reduction descending curtain (amber / crimson)
+                                    let grH = innerH * grFrac
+                                    if grH > 0.5 {
+                                        let grW = size.width * 0.36
+                                        let grRect = CGRect(
+                                            x: size.width - 5 - grW,
+                                            y: 3,
+                                            width: grW,
+                                            height: grH
+                                        )
+                                        ctx.fill(
+                                            Path(roundedRect: grRect, cornerRadius: 2.5),
+                                            with: .linearGradient(
+                                                Gradient(colors: [finish.meterClip, finish.meterHigh]),
+                                                startPoint: CGPoint(x: grRect.midX, y: grRect.minY),
+                                                endPoint: CGPoint(x: grRect.midX, y: grRect.maxY)
+                                            )
+                                        )
                                     }
                                 }
                                 .frame(height: 155)

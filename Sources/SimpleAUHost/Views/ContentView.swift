@@ -139,60 +139,81 @@ public struct ContentView: View {
 
             Spacer(minLength: 4)
 
-            FinishSwatchPicker()
-
-            // Jewelled Pilot Lamp ON / OFF Button
+            // Red Ruby Jewelled Hardware Pilot Lamp (centered between logo and theme swatches)
             Button {
                 session.toggleEngine()
             } label: {
-                HStack(spacing: 5) {
+                ZStack {
+                    if session.isEngineRunning {
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    colors: [
+                                        Color(red: 1.0, green: 0.16, blue: 0.12).opacity(0.62),
+                                        Color(red: 0.96, green: 0.08, blue: 0.08).opacity(0.20),
+                                        Color.clear
+                                    ],
+                                    center: .center,
+                                    startRadius: 4,
+                                    endRadius: 16
+                                )
+                            )
+                            .frame(width: 32, height: 32)
+                            .allowsHitTesting(false)
+                    }
+
                     Circle()
-                        .fill(session.isEngineRunning ? finish.pilotActive : finish.textSecondary.opacity(0.35))
-                        .frame(width: 8, height: 8)
-                        .shadow(color: session.isEngineRunning ? finish.pilotActive.opacity(0.95) : .clear, radius: 5)
-                    Text(session.isEngineRunning ? "ON" : "OFF")
-                        .font(ScuttlebuttFont.mono(9.5, weight: .bold))
-                        .foregroundColor(session.isEngineRunning ? finish.textPrimary : finish.textSecondary)
+                        .fill(finish.panelWell)
+                        .frame(width: 19, height: 19)
+                        .overlay(
+                            Circle()
+                                .stroke(finish.ink.opacity(0.75), lineWidth: 1.2)
+                        )
+
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: session.isEngineRunning
+                                    ? [
+                                        Color(red: 1.0, green: 0.52, blue: 0.44),
+                                        Color(red: 0.94, green: 0.11, blue: 0.10),
+                                        Color(red: 0.48, green: 0.03, blue: 0.04)
+                                    ]
+                                    : [
+                                        Color(red: 0.30, green: 0.08, blue: 0.08),
+                                        Color(red: 0.14, green: 0.03, blue: 0.03)
+                                    ],
+                                center: UnitPoint(x: 0.38, y: 0.34),
+                                startRadius: 1,
+                                endRadius: 7
+                            )
+                        )
+                        .frame(width: 12, height: 12)
+                        .overlay(
+                            Circle()
+                                .stroke(
+                                    session.isEngineRunning
+                                        ? Color(red: 1.0, green: 0.62, blue: 0.55).opacity(0.55)
+                                        : Color.white.opacity(0.08),
+                                    lineWidth: 0.7
+                                )
+                        )
+                        .shadow(color: session.isEngineRunning ? Color(red: 1.0, green: 0.12, blue: 0.10).opacity(0.95) : .clear, radius: 6)
+                        .shadow(color: session.isEngineRunning ? Color(red: 1.0, green: 0.08, blue: 0.08).opacity(0.55) : .clear, radius: 12)
+
+                    Circle()
+                        .fill(Color.white.opacity(session.isEngineRunning ? 0.85 : 0.22))
+                        .frame(width: 3.5, height: 3.5)
+                        .offset(x: -2.2, y: -2.2)
                 }
-                .padding(.horizontal, 9)
-                .padding(.vertical, 5)
-                .background(session.isEngineRunning ? finish.pilotActive.opacity(0.18) : finish.cardFill)
-                .cornerRadius(6)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(session.isEngineRunning ? finish.pilotActive.opacity(0.75) : finish.ink.opacity(0.25), lineWidth: 1.0)
-                )
+                .frame(width: 24, height: 24)
             }
             .buttonStyle(.plain)
-            .help("Start or stop the audio engine (⌘E)")
+            .help(session.isEngineRunning ? "Audio Engine Active (⌘E to stop)" : "Audio Engine Stopped — click to start (⌘E)")
 
-            Menu {
-                Menu("Era Presets") {
-                    ForEach(ScuttlebuttEraPreset.allCases) { preset in
-                        Button(preset.displayName) {
-                            session.loadPreset(preset)
-                        }
-                    }
-                }
-                Divider()
-                Button("Save Session...") { session.saveSessionWithPanel() }
-                Button("Open Session...") { session.openSessionWithPanel() }
-                Divider()
-                Button("Refresh Audio Devices") { session.refreshDevices() }
-                Divider()
-                Button("Clear Effects Chain") {
-                    selectedBuiltInSlotID = nil
-                    selectedBuiltInType = nil
-                    session.clearSession()
-                }
-            } label: {
-                Image(systemName: "ellipsis.circle")
-                    .font(.system(size: 13))
-                    .foregroundColor(finish.ink.opacity(0.85))
-            }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .help("Session & device actions")
+            Spacer(minLength: 4)
+
+            FinishSwatchPicker()
         }
         .padding(.horizontal, 10)
         .padding(.top, 6)
@@ -279,6 +300,42 @@ public struct ContentView: View {
             .menuStyle(.borderlessButton)
             .fixedSize()
             .help("Switch between tuned 1930s–1960s jazz era DSP presets")
+
+            // Session & device actions menu
+            Menu {
+                Menu("Era Presets") {
+                    ForEach(ScuttlebuttEraPreset.allCases) { preset in
+                        Button(preset.displayName) {
+                            session.loadPreset(preset)
+                        }
+                    }
+                }
+                Divider()
+                Button("Save Session...") { session.saveSessionWithPanel() }
+                Button("Open Session...") { session.openSessionWithPanel() }
+                Divider()
+                Button("Refresh Audio Devices") { session.refreshDevices() }
+                Divider()
+                Button("Clear Effects Chain") {
+                    selectedBuiltInSlotID = nil
+                    selectedBuiltInType = nil
+                    session.clearSession()
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(finish.ink.opacity(0.88))
+                    .frame(width: 24, height: 24)
+                    .background(finish.cardFill)
+                    .cornerRadius(5)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 5)
+                            .stroke(finish.ink.opacity(0.28), lineWidth: 0.9)
+                    )
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help("Session & device actions")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -362,7 +419,7 @@ public struct ContentView: View {
                     }
                     .buttonStyle(.plain)
 
-                    Text("Clean · In \(session.cueInputChannelOffset + 1)–\(session.cueInputChannelOffset + 2) → Out \(session.cueOutputChannelOffset + 1)–\(session.cueOutputChannelOffset + 2)")
+                    Text("In \(session.cueInputChannelOffset + 1)–\(session.cueInputChannelOffset + 2) → Out \(session.cueOutputChannelOffset + 1)–\(session.cueOutputChannelOffset + 2)")
                         .font(ScuttlebuttFont.mono(8.5))
                         .foregroundColor(finish.textSecondary)
 
@@ -949,43 +1006,19 @@ public struct ContentView: View {
 
             HStack(alignment: .center, spacing: 14) {
                 if showCue {
-                    VStack(spacing: 4) {
-                        ScuttlebuttKnob(
-                            title: "CUE VOL",
-                            value: $session.cueGainDB,
-                            range: -60...12,
-                            displayText: session.cueGainDB <= -59.9 ? "-∞ dB" : String(format: "%+.1f dB", session.cueGainDB),
-                            defaultValue: 0.0,
-                            diameter: 44
-                        )
-                        Button {
-                            session.isCueMuted.toggle()
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: session.isCueMuted ? "headphones.slash" : "headphones")
-                                    .font(.system(size: 9, weight: .bold))
-                                Text(session.isCueMuted ? "MUTED" : "CUE")
-                                    .font(ScuttlebuttFont.label(8))
-                                    .tracking(0.6)
-                            }
-                            .foregroundColor(session.isCueMuted ? .white : finish.textSecondary)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(session.isCueMuted ? finish.danger : finish.cardFill)
-                            .cornerRadius(4)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 4)
-                                    .stroke(session.isCueMuted ? finish.danger : finish.ink.opacity(0.24), lineWidth: 0.8)
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .help("Mute Cue headphone output")
-                    }
+                    ScuttlebuttKnob(
+                        title: "CUE VOLUME",
+                        value: $session.cueGainDB,
+                        range: -60...12,
+                        displayText: session.cueGainDB <= -59.9 ? "-∞ dB" : String(format: "%+.1f dB", session.cueGainDB),
+                        defaultValue: 0.0,
+                        diameter: 56
+                    )
                     .frame(maxWidth: .infinity)
 
                     Rectangle()
                         .fill(finish.ink.opacity(0.20))
-                        .frame(width: 1, height: 68)
+                        .frame(width: 1, height: 84)
                 }
 
                 // Pharaoh-Style Hero Main Volume Dial + Play/Pause & Mute Switches

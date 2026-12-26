@@ -50,7 +50,7 @@ public struct MonoUtilityView: View {
             if !isDocked {
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("MONO UTILITY")
+                        Text("MONO")
                             .font(ScuttlebuttFont.display(15))
                             .tracking(1.6)
                             .foregroundColor(finish.ink)

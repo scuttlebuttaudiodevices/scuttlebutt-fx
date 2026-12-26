@@ -43,7 +43,7 @@ public struct BusCompressorView: View {
             if !isDocked {
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("BUS COMPRESSOR")
+                        Text("COMPRESSOR")
                             .font(ScuttlebuttFont.display(15))
                             .tracking(1.6)
                             .foregroundColor(finish.ink)

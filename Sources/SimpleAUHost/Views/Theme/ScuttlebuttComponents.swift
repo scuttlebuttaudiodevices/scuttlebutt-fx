@@ -531,167 +531,170 @@ public struct AnalogVUGainReductionMeter: View {
     public var body: some View {
         let finish = theme.finish
         TimelineView(.periodic(from: .now, by: 1.0 / 60.0)) { timeline in
-            let _ = state.step(processor: processor, date: timeline.date)
+            let tickDate = timeline.date
+            let _ = state.step(processor: processor, date: tickDate)
+            let needleGR = state.needleGR
+            let inDB = state.inDB
+            let outDB = state.outDB
+            let grDB = state.grDB
             VStack(spacing: 6) {
-                GeometryReader { geo in
-                    Canvas { ctx, size in
-                        let w = size.width
-                        let h = size.height
-                        let faceRect = CGRect(origin: .zero, size: size)
+                Canvas { ctx, size in
+                    let _ = tickDate
+                    let w = size.width
+                    let h = size.height
+                    let faceRect = CGRect(origin: .zero, size: size)
 
-                        // Warm backlit cream VU dial face
-                        let dialPath = Path(roundedRect: faceRect, cornerRadius: 8)
-                        ctx.fill(
-                            dialPath,
-                            with: .radialGradient(
-                                Gradient(colors: [
-                                    Color(red: 0.985, green: 0.942, blue: 0.835),
-                                    Color(red: 0.915, green: 0.840, blue: 0.675),
-                                    Color(red: 0.785, green: 0.690, blue: 0.505)
-                                ]),
-                                center: CGPoint(x: w * 0.5, y: h * 0.72),
-                                startRadius: 8,
-                                endRadius: w * 0.68
-                            )
+                    // Warm backlit cream VU dial face
+                    let dialPath = Path(roundedRect: faceRect, cornerRadius: 8)
+                    ctx.fill(
+                        dialPath,
+                        with: .radialGradient(
+                            Gradient(colors: [
+                                Color(red: 0.985, green: 0.942, blue: 0.835),
+                                Color(red: 0.915, green: 0.840, blue: 0.675),
+                                Color(red: 0.785, green: 0.690, blue: 0.505)
+                            ]),
+                            center: CGPoint(x: w * 0.5, y: h * 0.72),
+                            startRadius: 8,
+                            endRadius: w * 0.68
                         )
+                    )
 
-                        // Pivot sits below bottom edge for classic sweeping VU geometry
-                        let pivot = CGPoint(x: w * 0.5, y: h * 1.24)
-                        let arcRadius = h * 1.02
-                        let startDeg = -34.0  // -12 dB (left)
-                        let endDeg = 34.0     //   0 dB (right)
+                    // Pivot sits below bottom edge for classic sweeping VU geometry
+                    let pivot = CGPoint(x: w * 0.5, y: h * 1.24)
+                    let arcRadius = h * 1.02
+                    let startDeg = -34.0  // -12 dB (left)
+                    let endDeg = 34.0     //   0 dB (right)
 
-                        func angleRad(forGR gr: Double) -> Double {
-                            let t = max(0.0, min(1.0, (gr + 12.0) / 12.0))
-                            // Slight non-linear VU compression toward 0 dB for authentic spacing
-                            let shaped = pow(t, 0.88)
-                            let deg = startDeg + shaped * (endDeg - startDeg)
-                            return (deg - 90.0) * .pi / 180.0
-                        }
+                    func angleRad(forGR gr: Double) -> Double {
+                        let t = max(0.0, min(1.0, (gr + 12.0) / 12.0))
+                        let shaped = pow(t, 0.88)
+                        let deg = startDeg + shaped * (endDeg - startDeg)
+                        return (deg - 90.0) * .pi / 180.0
+                    }
 
-                        func point(gr: Double, r: CGFloat) -> CGPoint {
-                            let a = angleRad(forGR: gr)
-                            return CGPoint(x: pivot.x + r * cos(a), y: pivot.y + r * sin(a))
-                        }
+                    func point(gr: Double, r: CGFloat) -> CGPoint {
+                        let a = angleRad(forGR: gr)
+                        return CGPoint(x: pivot.x + r * cos(a), y: pivot.y + r * sin(a))
+                    }
 
-                        // Dark espresso normal arc (-5 .. 0 dB)
-                        var normArc = Path()
-                        for i in 0...30 {
-                            let gr = -5.0 + 5.0 * Double(i) / 30.0
-                            let p = point(gr: gr, r: arcRadius)
-                            if i == 0 { normArc.move(to: p) } else { normArc.addLine(to: p) }
-                        }
-                        ctx.stroke(normArc, with: .color(Color(red: 0.19, green: 0.14, blue: 0.09)), lineWidth: 2.2)
+                    // Dark espresso normal arc (-5 .. 0 dB)
+                    var normArc = Path()
+                    for i in 0...30 {
+                        let gr = -5.0 + 5.0 * Double(i) / 30.0
+                        let p = point(gr: gr, r: arcRadius)
+                        if i == 0 { normArc.move(to: p) } else { normArc.addLine(to: p) }
+                    }
+                    ctx.stroke(normArc, with: .color(Color(red: 0.19, green: 0.14, blue: 0.09)), lineWidth: 2.2)
 
-                        // Crimson reduction warning arc (-12 .. -5 dB)
-                        var redArc = Path()
-                        for i in 0...36 {
-                            let gr = -12.0 + 7.0 * Double(i) / 36.0
-                            let p = point(gr: gr, r: arcRadius)
-                            if i == 0 { redArc.move(to: p) } else { redArc.addLine(to: p) }
-                        }
-                        ctx.stroke(redArc, with: .color(Color(red: 0.72, green: 0.18, blue: 0.14)), lineWidth: 3.4)
+                    // Crimson reduction warning arc (-12 .. -5 dB)
+                    var redArc = Path()
+                    for i in 0...36 {
+                        let gr = -12.0 + 7.0 * Double(i) / 36.0
+                        let p = point(gr: gr, r: arcRadius)
+                        if i == 0 { redArc.move(to: p) } else { redArc.addLine(to: p) }
+                    }
+                    ctx.stroke(redArc, with: .color(Color(red: 0.72, green: 0.18, blue: 0.14)), lineWidth: 3.4)
 
-                        // Ticks & engraved labels
-                        let majorTicks: [Double] = [-12, -10, -7, -5, -3, -2, -1, 0]
-                        for gr in majorTicks {
-                            let isWarn = gr <= -5
-                            let p1 = point(gr: gr, r: arcRadius - 2)
-                            let p2 = point(gr: gr, r: arcRadius + 10)
-                            var tPath = Path()
-                            tPath.move(to: p1)
-                            tPath.addLine(to: p2)
-                            ctx.stroke(
-                                tPath,
-                                with: .color(isWarn ? Color(red: 0.72, green: 0.18, blue: 0.14) : Color(red: 0.19, green: 0.14, blue: 0.09)),
-                                lineWidth: 1.5
-                            )
-
-                            let labelPt = point(gr: gr, r: arcRadius + 20)
-                            let txt = gr == 0 ? "0" : "\(Int(gr))"
-                            ctx.draw(
-                                Text(txt)
-                                    .font(.system(size: 10, weight: .bold, design: .serif))
-                                    .foregroundColor(isWarn ? Color(red: 0.68, green: 0.15, blue: 0.11) : Color(red: 0.18, green: 0.13, blue: 0.08)),
-                                at: labelPt,
-                                anchor: .center
-                            )
-                        }
-
-                        for gr in [-11.0, -9.0, -8.0, -6.0, -4.0, -0.5] {
-                            let p1 = point(gr: gr, r: arcRadius - 1)
-                            let p2 = point(gr: gr, r: arcRadius + 6)
-                            var tPath = Path()
-                            tPath.move(to: p1)
-                            tPath.addLine(to: p2)
-                            ctx.stroke(tPath, with: .color(Color.black.opacity(0.45)), lineWidth: 0.9)
-                        }
-
-                        // Dial Typography
-                        ctx.draw(
-                            Text("GAIN REDUCTION  ·  dB")
-                                .font(ScuttlebuttFont.label(9.5))
-                                .tracking(1.6)
-                                .foregroundColor(Color(red: 0.25, green: 0.18, blue: 0.11).opacity(0.75)),
-                            at: CGPoint(x: w * 0.5, y: h * 0.60),
-                            anchor: .center
-                        )
-
-                        ctx.draw(
-                            Text("SCUTTLEBUTT  MODEL 2")
-                                .font(ScuttlebuttFont.label(7.5))
-                                .tracking(1.4)
-                                .foregroundColor(Color(red: 0.35, green: 0.25, blue: 0.16).opacity(0.55)),
-                            at: CGPoint(x: w * 0.5, y: h * 0.72),
-                            anchor: .center
-                        )
-
-                        // Sweeping Needle Shadow + Needle
-                        let needleTip = point(gr: state.needleGR, r: arcRadius + 8)
-                        var shadowPath = Path()
-                        shadowPath.move(to: CGPoint(x: pivot.x + 2.5, y: pivot.y + 2))
-                        shadowPath.addLine(to: CGPoint(x: needleTip.x + 2.5, y: needleTip.y + 2))
-                        ctx.stroke(shadowPath, with: .color(Color.black.opacity(0.18)), lineWidth: 2.2)
-
-                        var needlePath = Path()
-                        needlePath.move(to: pivot)
-                        needlePath.addLine(to: needleTip)
+                    // Ticks & engraved labels
+                    let majorTicks: [Double] = [-12, -10, -7, -5, -3, -2, -1, 0]
+                    for gr in majorTicks {
+                        let isWarn = gr <= -5
+                        let p1 = point(gr: gr, r: arcRadius - 2)
+                        let p2 = point(gr: gr, r: arcRadius + 10)
+                        var tPath = Path()
+                        tPath.move(to: p1)
+                        tPath.addLine(to: p2)
                         ctx.stroke(
-                            needlePath,
-                            with: .color(Color(red: 0.11, green: 0.08, blue: 0.06)),
-                            style: StrokeStyle(lineWidth: 1.9, lineCap: .round)
+                            tPath,
+                            with: .color(isWarn ? Color(red: 0.72, green: 0.18, blue: 0.14) : Color(red: 0.19, green: 0.14, blue: 0.09)),
+                            lineWidth: 1.5
                         )
 
-                        // Machined pivot cap
-                        let capRect = CGRect(x: w * 0.5 - 16, y: h - 10, width: 32, height: 22)
-                        ctx.fill(Path(ellipseIn: capRect), with: .color(Color(red: 0.14, green: 0.12, blue: 0.10)))
-                        ctx.stroke(Path(ellipseIn: capRect), with: .color(finish.ink.opacity(0.65)), lineWidth: 1.2)
-
-                        // Subtle glass bevel vignette
-                        ctx.stroke(
-                            dialPath,
-                            with: .color(Color.black.opacity(0.45)),
-                            lineWidth: 4
+                        let labelPt = point(gr: gr, r: arcRadius + 20)
+                        let txt = gr == 0 ? "0" : "\(Int(gr))"
+                        ctx.draw(
+                            Text(txt)
+                                .font(.system(size: 10, weight: .bold, design: .serif))
+                                .foregroundColor(isWarn ? Color(red: 0.68, green: 0.15, blue: 0.11) : Color(red: 0.18, green: 0.13, blue: 0.08)),
+                            at: labelPt,
+                            anchor: .center
                         )
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(finish.ink.opacity(0.55), lineWidth: 1.2)
+
+                    for gr in [-11.0, -9.0, -8.0, -6.0, -4.0, -0.5] {
+                        let p1 = point(gr: gr, r: arcRadius - 1)
+                        let p2 = point(gr: gr, r: arcRadius + 6)
+                        var tPath = Path()
+                        tPath.move(to: p1)
+                        tPath.addLine(to: p2)
+                        ctx.stroke(tPath, with: .color(Color.black.opacity(0.45)), lineWidth: 0.9)
+                    }
+
+                    // Dial Typography
+                    ctx.draw(
+                        Text("GAIN REDUCTION  ·  dB")
+                            .font(ScuttlebuttFont.label(9.5))
+                            .tracking(1.6)
+                            .foregroundColor(Color(red: 0.25, green: 0.18, blue: 0.11).opacity(0.75)),
+                        at: CGPoint(x: w * 0.5, y: h * 0.60),
+                        anchor: .center
+                    )
+
+                    ctx.draw(
+                        Text("SCUTTLEBUTT  MODEL 2")
+                            .font(ScuttlebuttFont.label(7.5))
+                            .tracking(1.4)
+                            .foregroundColor(Color(red: 0.35, green: 0.25, blue: 0.16).opacity(0.55)),
+                        at: CGPoint(x: w * 0.5, y: h * 0.72),
+                        anchor: .center
+                    )
+
+                    // Sweeping Needle Shadow + Needle (captures value-type needleGR!)
+                    let needleTip = point(gr: needleGR, r: arcRadius + 8)
+                    var shadowPath = Path()
+                    shadowPath.move(to: CGPoint(x: pivot.x + 2.5, y: pivot.y + 2))
+                    shadowPath.addLine(to: CGPoint(x: needleTip.x + 2.5, y: needleTip.y + 2))
+                    ctx.stroke(shadowPath, with: .color(Color.black.opacity(0.18)), lineWidth: 2.2)
+
+                    var needlePath = Path()
+                    needlePath.move(to: pivot)
+                    needlePath.addLine(to: needleTip)
+                    ctx.stroke(
+                        needlePath,
+                        with: .color(Color(red: 0.11, green: 0.08, blue: 0.06)),
+                        style: StrokeStyle(lineWidth: 1.9, lineCap: .round)
+                    )
+
+                    // Machined pivot cap
+                    let capRect = CGRect(x: w * 0.5 - 16, y: h - 10, width: 32, height: 22)
+                    ctx.fill(Path(ellipseIn: capRect), with: .color(Color(red: 0.14, green: 0.12, blue: 0.10)))
+                    ctx.stroke(Path(ellipseIn: capRect), with: .color(finish.ink.opacity(0.65)), lineWidth: 1.2)
+
+                    // Subtle glass bevel vignette
+                    ctx.stroke(
+                        dialPath,
+                        with: .color(Color.black.opacity(0.45)),
+                        lineWidth: 4
                     )
                 }
                 .frame(height: 118)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(finish.ink.opacity(0.55), lineWidth: 1.2)
+                )
 
                 // Footer tabular readouts
                 HStack(spacing: 14) {
-                    Text(String(format: "IN  %+.1f dB", state.inDB))
+                    Text(String(format: "IN  %+.1f dB", inDB))
                         .foregroundColor(finish.textSecondary)
                     Spacer()
-                    Text(String(format: "GR  %.1f dB", state.grDB))
-                        .foregroundColor(state.grDB < -0.5 ? finish.accentSecondary : finish.textSecondary)
+                    Text(String(format: "GR  %.1f dB", grDB))
+                        .foregroundColor(grDB < -0.5 ? finish.accentSecondary : finish.textSecondary)
                         .fontWeight(.bold)
                     Spacer()
-                    Text(String(format: "OUT  %+.1f dB", state.outDB))
+                    Text(String(format: "OUT  %+.1f dB", outDB))
                         .foregroundColor(finish.ink)
                 }
                 .font(ScuttlebuttFont.mono(9.5, weight: .semibold))
@@ -744,13 +747,19 @@ public struct VintagePhaseArcMeter: View {
     public var body: some View {
         let finish = theme.finish
         TimelineView(.periodic(from: .now, by: 1.0 / 60.0)) { timeline in
-            let _ = state.step(processor: processor, date: timeline.date)
+            let tickDate = timeline.date
+            let _ = state.step(processor: processor, date: tickDate)
+            let smoothCorr = state.smoothCorr
+            let corr = state.corr
+            let outLDB = state.outLDB
+            let outRDB = state.outRDB
             VStack(spacing: 5) {
                 Canvas { ctx, size in
+                    let _ = tickDate
                     let w = size.width
                     let h = size.height
-                    let pivot = CGPoint(x: w * 0.5, y: h * 0.94)
-                    let radius = min(w * 0.40, h * 0.78)
+                    let pivot = CGPoint(x: w * 0.5, y: h * 0.90)
+                    let radius = min(w * 0.36, h * 0.62)
                     let startDeg = -64.0  // -1.0
                     let endDeg = 64.0     // +1.0
 
@@ -785,8 +794,8 @@ public struct VintagePhaseArcMeter: View {
 
                         ctx.draw(
                             Text(label)
-                                .font(ScuttlebuttFont.mono(8, weight: .bold))
-                                .foregroundColor(finish.scopeCurveStatic.opacity(0.75)),
+                                .font(ScuttlebuttFont.mono(8.5, weight: .bold))
+                                .foregroundColor(finish.scopeCurveStatic.opacity(0.78)),
                             at: pt(val, r: radius + 16),
                             anchor: .center
                         )
@@ -798,18 +807,18 @@ public struct VintagePhaseArcMeter: View {
                             .font(ScuttlebuttFont.label(8))
                             .tracking(1.3)
                             .foregroundColor(finish.scopeCurveStatic.opacity(0.45)),
-                        at: CGPoint(x: w * 0.5, y: h * 0.62),
+                        at: CGPoint(x: w * 0.5, y: h * 0.64),
                         anchor: .center
                     )
 
-                    // Needle
-                    let tip = pt(state.smoothCorr, r: radius + 4)
+                    // Needle (captures value-type smoothCorr!)
+                    let tip = pt(smoothCorr, r: radius + 4)
                     var needle = Path()
                     needle.move(to: pivot)
                     needle.addLine(to: tip)
                     ctx.stroke(
                         needle,
-                        with: .color(state.smoothCorr < -0.1 ? finish.meterClip : finish.ink),
+                        with: .color(smoothCorr < -0.1 ? finish.meterClip : finish.ink),
                         style: StrokeStyle(lineWidth: 2.0, lineCap: .round)
                     )
 
@@ -818,17 +827,17 @@ public struct VintagePhaseArcMeter: View {
                         with: .color(finish.ink)
                     )
                 }
-                .frame(height: 82)
+                .frame(height: 92)
 
                 HStack {
-                    Text(String(format: "L  %.0f dB", state.outLDB))
+                    Text(String(format: "L  %.0f dB", outLDB))
                         .foregroundColor(finish.scopeCurveStatic.opacity(0.70))
                     Spacer()
-                    Text(String(format: "CORR  %+.2f", state.corr))
-                        .foregroundColor(state.corr < 0 ? finish.meterClip : (state.corr > 0.5 ? finish.meterLow : finish.meterMid))
+                    Text(String(format: "CORR  %+.2f", corr))
+                        .foregroundColor(corr < 0 ? finish.meterClip : (corr > 0.5 ? finish.meterLow : finish.meterMid))
                         .fontWeight(.bold)
                     Spacer()
-                    Text(String(format: "R  %.0f dB", state.outRDB))
+                    Text(String(format: "R  %.0f dB", outRDB))
                         .foregroundColor(finish.scopeCurveStatic.opacity(0.70))
                 }
                 .font(ScuttlebuttFont.mono(9, weight: .semibold))

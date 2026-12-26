@@ -106,7 +106,7 @@ public struct DynamicEQView: View {
             HStack(spacing: 8) {
                 if !isDocked {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("DYNAMIC EQ")
+                        Text("EQ SQUISH")
                             .font(ScuttlebuttFont.display(15))
                             .tracking(1.6)
                             .foregroundColor(finish.ink)

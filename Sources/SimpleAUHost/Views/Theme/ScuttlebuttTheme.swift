@@ -12,7 +12,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var displayName: String {
         switch self {
         case .victorBlackGold: return "1946 Victor Black & Gold"
-        case .candyGreenCream: return "Candy Green & Cream"
+        case .candyGreenCream: return "Candy Green & Purple"
         case .vintageCreamEspresso: return "Vintage Cream & Espresso"
         case .rawSilverInk: return "Raw Silver & Ink"
         }
@@ -21,7 +21,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var shortName: String {
         switch self {
         case .victorBlackGold: return "Black & Gold"
-        case .candyGreenCream: return "Candy Green"
+        case .candyGreenCream: return "Green & Purple"
         case .vintageCreamEspresso: return "Cream & Espresso"
         case .rawSilverInk: return "Raw Silver"
         }
@@ -37,7 +37,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var chassisBase: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.082, green: 0.086, blue: 0.094)       // #151618
-        case .candyGreenCream: return Color(red: 0.067, green: 0.285, blue: 0.168)       // #11492B
+        case .candyGreenCream: return Color(red: 0.068, green: 0.235, blue: 0.205)       // #113C34 Deep metallic emerald-teal
         case .vintageCreamEspresso: return Color(red: 0.955, green: 0.916, blue: 0.827)  // #F4EAD3
         case .rawSilverInk: return Color(red: 0.845, green: 0.863, blue: 0.882)          // #D7DCE1
         }
@@ -46,7 +46,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var chassisElevated: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.118, green: 0.122, blue: 0.130)
-        case .candyGreenCream: return Color(red: 0.086, green: 0.340, blue: 0.204)
+        case .candyGreenCream: return Color(red: 0.105, green: 0.305, blue: 0.265)       // #1B4E44 Lit metallic emerald-teal
         case .vintageCreamEspresso: return Color(red: 0.922, green: 0.875, blue: 0.772)
         case .rawSilverInk: return Color(red: 0.790, green: 0.812, blue: 0.835)
         }
@@ -64,7 +64,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var cardSelectedFill: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.890, green: 0.761, blue: 0.478).opacity(0.14)
-        case .candyGreenCream: return Color(red: 0.961, green: 0.925, blue: 0.843).opacity(0.16)
+        case .candyGreenCream: return Color(red: 0.935, green: 0.902, blue: 0.824).opacity(0.16)
         case .vintageCreamEspresso: return Color(red: 0.318, green: 0.169, blue: 0.102).opacity(0.13)
         case .rawSilverInk: return Color.black.opacity(0.12)
         }
@@ -74,7 +74,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var panelWell: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.043, green: 0.047, blue: 0.050)
-        case .candyGreenCream: return Color(red: 0.042, green: 0.120, blue: 0.080)
+        case .candyGreenCream: return Color(red: 0.036, green: 0.118, blue: 0.104)       // #091E1B
         case .vintageCreamEspresso: return Color(red: 0.138, green: 0.095, blue: 0.072)
         case .rawSilverInk: return Color(red: 0.118, green: 0.126, blue: 0.138)
         }
@@ -83,7 +83,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var ink: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.890, green: 0.761, blue: 0.478)       // #E3C27A Vintage Gold
-        case .candyGreenCream: return Color(red: 0.961, green: 0.925, blue: 0.843)       // #F5ECD7 Warm Cream
+        case .candyGreenCream: return Color(red: 0.935, green: 0.902, blue: 0.824)       // #EFE6D2 Warm parchment cream
         case .vintageCreamEspresso: return Color(red: 0.318, green: 0.169, blue: 0.102)  // #512B1A Espresso
         case .rawSilverInk: return Color(red: 0.085, green: 0.090, blue: 0.098)          // #161719 Jet Ink
         }
@@ -94,7 +94,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var textPrimary: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.953, green: 0.918, blue: 0.831)
-        case .candyGreenCream: return Color(red: 0.965, green: 0.933, blue: 0.859)
+        case .candyGreenCream: return Color(red: 0.955, green: 0.925, blue: 0.855)
         case .vintageCreamEspresso: return Color(red: 0.255, green: 0.133, blue: 0.078)
         case .rawSilverInk: return Color(red: 0.080, green: 0.085, blue: 0.095)
         }
@@ -105,7 +105,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var accent: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.910, green: 0.733, blue: 0.380)       // Warm gold
-        case .candyGreenCream: return Color(red: 0.680, green: 0.560, blue: 0.840)       // Anodized plum/violet accent
+        case .candyGreenCream: return Color(red: 0.780, green: 0.375, blue: 0.635)       // #C760A2 Anodized orchid-purple
         case .vintageCreamEspresso: return Color(red: 0.765, green: 0.392, blue: 0.188)  // Anodized copper
         case .rawSilverInk: return Color(red: 0.180, green: 0.220, blue: 0.265)          // Gunmetal slate
         }
@@ -125,7 +125,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var pilotActive: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.965, green: 0.735, blue: 0.295)
-        case .candyGreenCream: return Color(red: 0.540, green: 0.920, blue: 0.620)
+        case .candyGreenCream: return Color(red: 0.460, green: 0.920, blue: 0.750)
         case .vintageCreamEspresso: return Color(red: 0.855, green: 0.415, blue: 0.165)
         case .rawSilverInk: return Color(red: 0.220, green: 0.780, blue: 0.480)
         }
@@ -134,7 +134,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var knobBodyTop: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.230, green: 0.230, blue: 0.238)
-        case .candyGreenCream: return Color(red: 0.410, green: 0.375, blue: 0.560)       // Purple knob from V2 mockup
+        case .candyGreenCream: return Color(red: 0.725, green: 0.310, blue: 0.575)       // #B94F93 Metallic orchid-purple knob
         case .vintageCreamEspresso: return Color(red: 0.720, green: 0.580, blue: 0.460)  // Warm bronze/espresso knob
         case .rawSilverInk: return Color(red: 0.640, green: 0.665, blue: 0.690)
         }
@@ -143,18 +143,23 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var knobBodyBottom: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.095, green: 0.095, blue: 0.102)
-        case .candyGreenCream: return Color(red: 0.215, green: 0.195, blue: 0.320)
+        case .candyGreenCream: return Color(red: 0.335, green: 0.125, blue: 0.265)       // #552044 Deep royal berry-plum
         case .vintageCreamEspresso: return Color(red: 0.455, green: 0.325, blue: 0.235)
         case .rawSilverInk: return Color(red: 0.390, green: 0.415, blue: 0.440)
         }
     }
 
-    public var knobRim: Color { ink.opacity(0.85) }
+    public var knobRim: Color {
+        switch self {
+        case .candyGreenCream: return Color(red: 0.865, green: 0.560, blue: 0.755)   // #DD8FC1 Anodized chamfer highlight
+        default: return ink.opacity(0.85)
+        }
+    }
 
     public var knobPointer: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.955, green: 0.865, blue: 0.650)
-        case .candyGreenCream: return Color(red: 0.985, green: 0.960, blue: 0.900)
+        case .candyGreenCream: return Color(red: 0.985, green: 0.968, blue: 0.925)
         case .vintageCreamEspresso: return Color(red: 0.980, green: 0.950, blue: 0.880)
         case .rawSilverInk: return Color(red: 0.060, green: 0.065, blue: 0.070)
         }
@@ -164,7 +169,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var meterLow: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.820, green: 0.720, blue: 0.440)
-        case .candyGreenCream: return Color(red: 0.530, green: 0.860, blue: 0.580)
+        case .candyGreenCream: return Color(red: 0.480, green: 0.840, blue: 0.720)
         case .vintageCreamEspresso: return Color(red: 0.850, green: 0.720, blue: 0.420)
         case .rawSilverInk: return Color(red: 0.620, green: 0.820, blue: 0.600)
         }
@@ -179,7 +184,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var scopeSpectrum: Color {
         switch self {
         case .victorBlackGold: return Color(red: 0.890, green: 0.761, blue: 0.478)
-        case .candyGreenCream: return Color(red: 0.580, green: 0.900, blue: 0.690)
+        case .candyGreenCream: return Color(red: 0.540, green: 0.900, blue: 0.780)
         case .vintageCreamEspresso: return Color(red: 0.920, green: 0.675, blue: 0.365)
         case .rawSilverInk: return Color(red: 0.620, green: 0.860, blue: 0.820)
         }
@@ -189,12 +194,17 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var scopeCurveDynamic: Color { Color(red: 0.960, green: 0.560, blue: 0.210) }
 
     public var swatchBg: Color { chassisBase }
-    public var swatchInk: Color { ink }
+    public var swatchInk: Color {
+        switch self {
+        case .candyGreenCream: return Color(red: 0.760, green: 0.340, blue: 0.610)
+        default: return ink
+        }
+    }
 
     public var sparkleTint: Color {
         switch self {
         case .victorBlackGold: return Color.white
-        case .candyGreenCream: return Color(red: 0.86, green: 1.0, blue: 0.88)
+        case .candyGreenCream: return Color(red: 0.82, green: 0.96, blue: 0.92)
         case .vintageCreamEspresso: return Color(red: 0.55, green: 0.38, blue: 0.24)
         case .rawSilverInk: return Color.white
         }
@@ -203,7 +213,7 @@ public enum ScuttlebuttFinish: String, CaseIterable, Identifiable, Sendable {
     public var sparkleOpacity: Double {
         switch self {
         case .victorBlackGold: return 0.055
-        case .candyGreenCream: return 0.065
+        case .candyGreenCream: return 0.095
         case .vintageCreamEspresso: return 0.040
         case .rawSilverInk: return 0.095
         }

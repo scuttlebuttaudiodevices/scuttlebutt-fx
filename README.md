@@ -21,14 +21,14 @@ Rekordbox (Audio Device: Scuttlebutt Audio FX 4ch)
 ## Features
 
 - **4 Built-In Zero-Latency DSP Processors** (unified rack slots alongside third-party Audio Units):
-  - **Denoiser**: 5-band phase-matched LR4+AP2 downward expander with Learn Noise Floor & per-band trims.
-  - **Dynamic EQ**: 4-band parametric + dynamic EQ with HPF/LPF and live `Accelerate`/`vDSP` 2048-pt FFT phosphor CRT spectrum analyzer.
-  - **Bus Compressor**: dual-stage Peak + RMS mastering compressor with SC HPF, Stereo Link, Crest blend, Dry/Wet mix, and backlit analog VU gain-reduction needle meter.
-  - **Mono Utility**: 8 routing modes (`Mono (L+R)` default, `Stereo`, `Left/Right → Mono`, `Mono → L/R`, `Mid`, `Side`), Width, LR4 Bass Mono, Sum Trim (`0 / -3 / -6 dB`), Ø L/R, Swap L↔R, and semi-circular phase correlation gauge.
+  - **Scratch Catcher**: 5-band phase-matched LR4+AP2 downward expander with Learn Noise Floor & per-band trims.
+  - **EQ Squish**: 4-band parametric + dynamic EQ with HPF/LPF and live `Accelerate`/`vDSP` 2048-pt FFT phosphor CRT spectrum analyzer.
+  - **Compressor**: dual-stage Peak + RMS mastering compressor with SC HPF, Stereo Link, Crest blend, Dry/Wet mix, and backlit analog VU gain-reduction needle meter.
+  - **Mono**: 8 routing modes (`Mono (L+R)` default, `Stereo`, `Left/Right → Mono`, `Mono → L/R`, `Mid`, `Side`), Width, LR4 Bass Mono, Sum Trim (`0 / -3 / -6 dB`), Ø L/R, Swap L↔R, and semi-circular phase correlation gauge.
 - **Hybrid Docked Wing Layout (125B Hardware Aesthetic)**:
   - Opens as a compact 125B-inspired stompbox strip with a collapsible I/O drawer and inline live activity meters on every slot card.
   - Click any built-in DSP to unfold its full faceplate wing inside the same Art-Deco chassis (or pop it out into a floating window).
-  - **4 Switchable Enclosure Finishes**: *1946 Victor Black & Gold*, *Candy Green & Cream*, *Vintage Cream & Espresso*, and *Raw Silver & Ink*.
+  - **4 Switchable Enclosure Finishes**: *1946 Victor Black & Gold*, *Candy Green & Purple*, *Vintage Cream & Espresso*, and *Raw Silver & Ink*.
   - **7-Step Tapered Crescent Swell Knobs** matching the physical Scuttlebutt Audio V2 hardware artwork (`⌥`-drag for fine control, double-click to reset).
 - **4 One-Click Era Presets** (`Audio → Era Presets` or header pill):
   - *Big Band Default* (`⇧⌘B`), *1930s Shellac (78 RPM)*, *1960s Hi-Fi Brass*, and *Transparent / Clean*.

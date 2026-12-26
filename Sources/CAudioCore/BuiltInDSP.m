@@ -891,9 +891,14 @@ static void ProcessMonoUtility(BuiltInDSPProcessor *p, float *bufL, float *bufR,
         if (fabsf(oL) > peakL) peakL = fabsf(oL);
         if (fabsf(oR) > peakR) peakR = fabsf(oR);
 
-        p->_mnCorrDot = corrC * p->_mnCorrDot + (1.0f - corrC) * (oL * oR);
-        p->_mnCorrEL  = corrC * p->_mnCorrEL  + (1.0f - corrC) * (oL * oL);
-        p->_mnCorrER  = corrC * p->_mnCorrER  + (1.0f - corrC) * (oR * oR);
+        // In Stereo mode, show processed output correlation (reflects Width & Bass Mono).
+        // In Mono/routing modes, show pre-collapse (post-invert/swap) input correlation
+        // so the gauge reveals incoming stereo width & phase cancellation issues live.
+        float cL = (mode == BuiltInMonoModeStereo) ? oL : l;
+        float cR = (mode == BuiltInMonoModeStereo) ? oR : r;
+        p->_mnCorrDot = corrC * p->_mnCorrDot + (1.0f - corrC) * (cL * cR);
+        p->_mnCorrEL  = corrC * p->_mnCorrEL  + (1.0f - corrC) * (cL * cL);
+        p->_mnCorrER  = corrC * p->_mnCorrER  + (1.0f - corrC) * (cR * cR);
     }
 
     float denom = sqrtf(fmaxf(1e-12f, p->_mnCorrEL * p->_mnCorrER));
@@ -1051,10 +1056,10 @@ void BuiltInDSPProcessStereo(BuiltInDSPProcessor *processor,
 
 - (NSString *)displayName {
     switch (_dspType) {
-        case BuiltInDSPTypeDenoiser: return @"Denoiser";
-        case BuiltInDSPTypeDynamicEQ: return @"Dynamic EQ";
-        case BuiltInDSPTypeBusCompressor: return @"Bus Compressor";
-        case BuiltInDSPTypeMonoUtility: return @"Mono Utility";
+        case BuiltInDSPTypeDenoiser: return @"Scratch Catcher";
+        case BuiltInDSPTypeDynamicEQ: return @"EQ Squish";
+        case BuiltInDSPTypeBusCompressor: return @"Compressor";
+        case BuiltInDSPTypeMonoUtility: return @"Mono";
     }
 }
 

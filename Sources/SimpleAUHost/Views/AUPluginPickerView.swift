@@ -9,10 +9,10 @@ public struct AUPluginPickerView: View {
     @State private var searchText: String = ""
 
     private let builtIns: [(type: BuiltInDSPType, name: String, subtitle: String, icon: String)] = [
-        (.denoiser, "Denoiser", "5-band LR4 downward expander", "waveform.badge.minus"),
-        (.dynamicEQ, "Dynamic EQ", "4-band parametric + dynamic", "slider.vertical.3"),
-        (.busCompressor, "Bus Compressor", "Dual-stage Peak + RMS", "gauge.with.dots.needle.33percent"),
-        (.monoUtility, "Mono Utility", "Mono, M/S, width & bass mono", "circle.lefthalf.filled")
+        (.denoiser, "Scratch Catcher", "5-band LR4 downward expander", "waveform.badge.minus"),
+        (.dynamicEQ, "EQ Squish", "4-band parametric + dynamic", "slider.vertical.3"),
+        (.busCompressor, "Compressor", "Dual-stage Peak + RMS", "gauge.with.dots.needle.33percent"),
+        (.monoUtility, "Mono", "Mono, M/S, width & bass mono", "circle.lefthalf.filled")
     ]
 
     public init(
