@@ -99,7 +99,7 @@ int main(int argc, char** argv) {
     CFStringRef name = NULL;
     addr = MakeAddr(kAudioObjectPropertyName, kAudioObjectPropertyScopeGlobal);
     assert((*driver)->GetPropertyData(driver, devID, 0, &addr, 0, NULL, sizeof(CFStringRef), &outSize, &name) == kAudioHardwareNoError);
-    assert(CFEqual(name, CFSTR("Scuttlebutt Audio FX 4ch")));
+    assert(CFEqual(name, CFSTR("SBFX 4ch Send")));
     CFRelease(name);
 
     /* Clock domain & stable */
@@ -127,7 +127,7 @@ int main(int argc, char** argv) {
     CFStringRef plugInName = NULL;
     addr = MakeAddr(kAudioObjectPropertyName, kAudioObjectPropertyScopeGlobal);
     assert((*driver)->GetPropertyData(driver, kAudioObjectPlugInObject, 0, &addr, 0, NULL, sizeof(CFStringRef), &outSize, &plugInName) == kAudioHardwareNoError);
-    assert(CFEqual(plugInName, CFSTR("Scuttlebutt Audio FX 4ch")));
+    assert(CFEqual(plugInName, CFSTR("SBFX 4ch Send")));
     CFRelease(plugInName);
 
     /* Channel element names for Main/Cue routing */
@@ -180,7 +180,7 @@ int main(int argc, char** argv) {
     assert(outStream == 4);
 
     AudioObjectID streamsToCheck[2] = { inStream, outStream };
-    CFStringRef expectedStreamNames[2] = { CFSTR("Scuttlebutt Audio FX 4ch Input"), CFSTR("Scuttlebutt Audio FX 4ch Output") };
+    CFStringRef expectedStreamNames[2] = { CFSTR("SBFX 4ch Send Input"), CFSTR("SBFX 4ch Send Output") };
     for (int s = 0; s < 2; ++s) {
         CFStringRef streamName = NULL;
         addr = MakeAddr(kAudioObjectPropertyName, kAudioObjectPropertyScopeGlobal);

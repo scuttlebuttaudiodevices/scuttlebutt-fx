@@ -161,7 +161,7 @@ cat > "$STAGE_DIR/distribution.xml" <<EOF
         <pkg-ref id="com.scuttlebuttaudio.fx.app"/>
     </choice>
     <choice id="choice_driver"
-            title="Scuttlebutt Audio FX 4ch Driver"
+            title="SBFX 4ch Send Driver"
             description="Installs the 4-channel CoreAudio virtual loopback driver into /Library/Audio/Plug-Ins/HAL/ and restarts coreaudiod."
             start_selected="true">
         <pkg-ref id="com.scuttlebuttaudio.fx.driver"/>
@@ -196,7 +196,7 @@ SCUTTLEBUTT FX v1.0.0 — QUICK START
 1. INSTALL
    Double-click "Scuttlebutt-FX-Installer.pkg" to install both:
      - Scuttlebutt FX.app -> /Applications/
-     - Scuttlebutt Audio FX 4ch driver -> /Library/Audio/Plug-Ins/HAL/
+     - SBFX 4ch Send driver -> /Library/Audio/Plug-Ins/HAL/
 
    Note (Unsigned Build): On another Mac, if macOS Gatekeeper blocks the
    installer, Right-Click (or Control-Click) "Scuttlebutt-FX-Installer.pkg",
@@ -204,13 +204,13 @@ SCUTTLEBUTT FX v1.0.0 — QUICK START
    Privacy & Security).
 
 2. REKORDBOX SETUP
-   - Preferences -> Audio -> Audio Device: "Scuttlebutt Audio FX 4ch"
+   - Preferences -> Audio -> Audio Device: "SBFX 4ch Send"
    - Master Output: Ch 1-2 (Main Left / Main Right)
    - Headphones Output: Ch 3-4 (Cue Left / Cue Right)
 
 3. SCUTTLEBUTT FX SETUP
    - Launch "Scuttlebutt FX" from /Applications
-   - IN:  Scuttlebutt Audio FX 4ch (Loopback)
+   - IN:  SBFX 4ch Send (Loopback)
    - OUT: Scuttlebutt Audio (4ch Main/Cue)
    - Click ON (grant Microphone permission when prompted)
 

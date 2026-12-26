@@ -140,11 +140,11 @@ struct SimpleAUHostApp: App {
                 Divider()
 
                 if session.isDriverInstalledOnDisk {
-                    Button("Uninstall Scuttlebutt Audio FX 4ch Driver...") {
+                    Button("Uninstall SBFX 4ch Send Driver...") {
                         session.uninstallVirtualDriver()
                     }
                 } else {
-                    Button("Install Scuttlebutt Audio FX 4ch Driver...") {
+                    Button("Install SBFX 4ch Send Driver...") {
                         session.installVirtualDriver()
                     }
                 }

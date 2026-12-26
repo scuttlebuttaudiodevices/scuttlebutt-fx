@@ -21,4 +21,4 @@ done
 echo "Restarting coreaudiod..."
 killall -9 coreaudiod 2>/dev/null || killall coreaudiod 2>/dev/null || true
 
-echo "Uninstalled Scuttlebutt Audio FX 4ch successfully."
+echo "Uninstalled SBFX 4ch Send successfully."

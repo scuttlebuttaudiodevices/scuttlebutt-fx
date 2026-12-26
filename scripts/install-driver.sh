@@ -34,4 +34,4 @@ chmod -R 755 "$DST_DRIVER"
 echo "Restarting coreaudiod..."
 killall -9 coreaudiod 2>/dev/null || killall coreaudiod 2>/dev/null || true
 
-echo "Installed Scuttlebutt Audio FX 4ch successfully."
+echo "Installed SBFX 4ch Send successfully."

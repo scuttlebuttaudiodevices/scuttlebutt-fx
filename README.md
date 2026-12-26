@@ -4,12 +4,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-E3C27A.svg)](LICENSE)
 [![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B-151618.svg)](#requirements)
 
-A compact macOS Audio Unit & zero-latency DSP rack with a bundled 4-channel CoreAudio HAL virtual loopback driver (**Scuttlebutt Audio FX 4ch**), designed for **Rekordbox → Scuttlebutt FX → Scuttlebutt Audio** with **zero Aggregate Device required**.
+A compact macOS Audio Unit & zero-latency DSP rack with a bundled 4-channel CoreAudio HAL virtual loopback driver (**SBFX 4ch Send**), designed for **Rekordbox → Scuttlebutt FX → Scuttlebutt Audio** with **zero Aggregate Device required**.
 
 ## Signal Flow
 
 ```
-Rekordbox (Audio Device: Scuttlebutt Audio FX 4ch)
+Rekordbox (Audio Device: SBFX 4ch Send)
  ├── Master Out (Ch 1–2: Main Left / Main Right)
  │    └── Main FX Chain (Built-In DSP + up to 16 AUv2/AUv3 plugins) → Master Gain / Mute
  │         └── Scuttlebutt Audio Ch 1–2 (Main Out / 3-Band EQ / Line Out)
@@ -36,7 +36,7 @@ Rekordbox (Audio Device: Scuttlebutt Audio FX 4ch)
   - Compact side-by-side Play/Pause switches (`⇧⌘1` / `⇧⌘2`) supporting both **Virtual MIDI** (`Scuttlebutt FX MIDI`: `D1` = C3, `D2` = C#3) and **Direct Keystroke** (`Z` / `N` defaults for Rekordbox Performance Mode, plus `Space` / `Return`).
 - **Background Menu Bar Operation**:
   - Closing the main window keeps audio & DSP running uninterrupted. Reopen anytime via the top-right **Menu Bar** waveform icon, the Dock, or **Window → Show Scuttlebutt FX** (`⌘1`).
-- **Bundled `Scuttlebutt Audio FX 4ch` Virtual Loopback Driver**:
+- **Bundled `SBFX 4ch Send` Virtual Loopback Driver**:
   - Native CoreAudio `AudioServerPlugIn` exposing 4 labeled 32-bit float PCM channels (`Main Left`, `Main Right`, `Cue Left`, `Cue Right`), default 48 kHz.
 - **Session Persistence**:
   - Auto-saves/restores `~/Library/Application Support/Scuttlebutt FX/last-session.sbfx.json` (plus Open/Save `.sbfx.json` sessions).
@@ -55,11 +55,11 @@ Download the latest **`Scuttlebutt-FX-1.0.0.dmg`** or **`Scuttlebutt-FX-Installe
 ## 3-Step Setup: Rekordbox + Scuttlebutt Audio
 
 1. **In Rekordbox → Preferences → Audio**:
-   - Select **`Scuttlebutt Audio FX 4ch`** as your single Audio Device.
+   - Select **`SBFX 4ch Send`** as your single Audio Device.
    - Set **Master Output** → `Main Left / Main Right` (**Ch 1–2**).
    - Set **Headphones Output** → `Cue Left / Cue Right` (**Ch 3–4**).
 2. **Launch `Scuttlebutt FX.app`**:
-   - Confirm **IN** → `Scuttlebutt Audio FX 4ch (Loopback)`.
+   - Confirm **IN** → `SBFX 4ch Send (Loopback)`.
    - Confirm **OUT** → `Scuttlebutt Audio (4ch Main/Cue)`.
    - Click **ON** and grant Microphone access when macOS prompts.
 3. **Optional — Map `D1` | `D2` Play/Pause**:

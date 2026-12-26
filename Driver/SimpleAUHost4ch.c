@@ -19,9 +19,9 @@
 #define kObjectID_Stream_Input  3
 #define kObjectID_Stream_Output 4
 
-#define kDeviceName             CFSTR("Scuttlebutt Audio FX 4ch")
-#define kDeviceInputStreamName  CFSTR("Scuttlebutt Audio FX 4ch Input")
-#define kDeviceOutputStreamName CFSTR("Scuttlebutt Audio FX 4ch Output")
+#define kDeviceName             CFSTR("SBFX 4ch Send")
+#define kDeviceInputStreamName  CFSTR("SBFX 4ch Send Input")
+#define kDeviceOutputStreamName CFSTR("SBFX 4ch Send Output")
 #define kDeviceManufacturer     CFSTR("Scuttlebutt Audio")
 #define kDeviceUID              CFSTR("ScuttlebuttAudioFX4ch_UID")
 #define kDeviceModelUID         CFSTR("ScuttlebuttAudioFX4ch_ModelUID")
