@@ -46,6 +46,12 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 cp "$SWIFT_BIN" "$APP_BUNDLE/Contents/MacOS/ScuttlebuttFX"
 chmod +x "$APP_BUNDLE/Contents/MacOS/ScuttlebuttFX"
 
+if [[ ! -f "$ROOT_DIR/Resources/AppIcon.icns" ]]; then
+    echo "==> Generating AppIcon.icns..."
+    swift "$ROOT_DIR/scripts/generate-icon.swift"
+fi
+cp "$ROOT_DIR/Resources/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+
 cat > "$APP_BUNDLE/Contents/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -63,6 +69,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<'EOF'
 	<string>Scuttlebutt FX</string>
 	<key>CFBundleDisplayName</key>
 	<string>Scuttlebutt FX</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
