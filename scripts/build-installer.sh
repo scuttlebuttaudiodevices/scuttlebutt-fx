@@ -212,7 +212,7 @@ SCUTTLEBUTT FX v1.0.0 — QUICK START
    - Launch "Scuttlebutt FX" from /Applications
    - IN:  SBFX 4ch Send (Loopback)
    - OUT: Scuttlebutt Audio (4ch Main/Cue)
-   - Click ON (grant Microphone permission when prompted)
+   - Engine auto-starts ON (grant Microphone permission when prompted)
 
 4. UNINSTALL
    Double-click "Uninstall Scuttlebutt FX.command" to remove the app and driver.

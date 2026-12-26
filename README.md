@@ -14,13 +14,13 @@ Rekordbox (Audio Device: SBFX 4ch Send)
  │    └── Main FX Chain (Built-In DSP + up to 16 AUv2/AUv3 plugins) → Master Gain / Mute
  │         └── Scuttlebutt Audio Ch 1–2 (Main Out / 3-Band EQ / Line Out)
  └── Headphones Out (Ch 3–4: Cue Left / Cue Right)
-      └── Clean pass-through (NO FX, optional Sync Delay & Cue Gain / Mute)
+      └── Clean pass-through (NO FX, optional Sync Delay & Cue Volume)
            └── Scuttlebutt Audio Ch 3–4 (Cue Out / Headphone Amp)
 ```
 
 ## Features
 
-- **4 Built-In Zero-Latency DSP Processors** (unified rack slots alongside third-party Audio Units):
+- **4 Built-In Zero-Latency DSP Processors** (loaded automatically by default in unified rack slots alongside third-party Audio Units):
   - **Scratch Catcher**: 5-band phase-matched LR4+AP2 downward expander with Learn Noise Floor & per-band trims.
   - **EQ Squish**: 4-band parametric + dynamic EQ with HPF/LPF and live `Accelerate`/`vDSP` 2048-pt FFT phosphor CRT spectrum analyzer.
   - **Compressor**: dual-stage Peak + RMS mastering compressor with SC HPF, Stereo Link, Crest blend, Dry/Wet mix, and backlit analog VU gain-reduction needle meter.
@@ -61,7 +61,7 @@ Download the latest **`Scuttlebutt-FX-1.0.0.dmg`** or **`Scuttlebutt-FX-Installe
 2. **Launch `Scuttlebutt FX.app`**:
    - Confirm **IN** → `SBFX 4ch Send (Loopback)`.
    - Confirm **OUT** → `Scuttlebutt Audio (4ch Main/Cue)`.
-   - Click **ON** and grant Microphone access when macOS prompts.
+   - The engine auto-starts **ON** (glowing red ruby pilot lamp) — grant Microphone access when macOS prompts.
 3. **Optional — Map `D1` | `D2` Play/Pause**:
    - **Virtual MIDI** *(default, background-safe)*: In Rekordbox → **MIDI**, map Deck 1 Play/Pause to `D1` (`C3`) and Deck 2 Play/Pause to `D2` (`C#3`) from `Scuttlebutt FX MIDI`.
    - **Keystroke**: Expand the I/O drawer, switch `DJ PLAY` to **`KEY`**, pick your shortcuts (default `Z` / `N`), and grant Accessibility access once.
